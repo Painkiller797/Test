@@ -639,3 +639,12 @@ button.rate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3p
 .cal-day.closed { background: transparent; color: var(--muted); opacity: .55; }
 .cal-day.closed.edge { background: var(--accent); color: #fff; opacity: 1; }
 .sw-closed { border: 1px solid var(--border); }
+
+/* ---------- Steady hover ----------
+   Things that lift under the pointer keep an invisible strip below them, so a pointer
+   resting on the bottom edge does not lose them and make them jitter. */
+.btn { overflow: visible; }
+.btn::before { border-radius: inherit; transform: none; background: linear-gradient(120deg, transparent 40%, rgba(255,255,255,.35) 50%, transparent 60%) 100% 0 / 300% 100% no-repeat; transition: background-position .8s var(--ease); }
+.btn:hover::before { transform: none; background-position: 0 0; }
+.rate, .rule, .amen, .rooms li { position: relative; }
+:is(.btn, .rate, .rule, .amen, .rooms li):hover::after { content: ""; position: absolute; inset: 0 0 -10px; z-index: -1; }
