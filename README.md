@@ -19,3 +19,10 @@ Statična stranica bez build koraka: otvorite `index.html` ili objavite cijelu m
 - **Panoramska ruta:** `route` (mjesta i kilometri). Karta je `images/karta-ruta.webp`, izrađena iz podataka OpenStreetMap i Overture Maps; oznaka izvora na karti mora ostati.
 - **Dan u vili:** `storyPhotos` i tekstovi `story`.
 - **Cijene:** ispunite `rates`; procjena cijene se tada sama uključuje.
+
+## Cijene i zauzetost
+
+- **Cijene:** `rates` u `content.js`. Svako razdoblje ima prvu noć (`from`), dan odlaska (`to`) i cijenu. Noći izvan razdoblja su zatvorene.
+- **Najkraći boravak:** `minNights` (7) i `shortNights` (5, na upit).
+- **Zauzetost** se svaka 3 sata povlači s Bookinga (`.github/workflows/zauzetost.yml`). Poveznice se nikad ne upisuju u kod jer je repozitorij javan, nego na GitHubu: *Settings → Secrets and variables → Actions → New repository secret*, ime `ICAL_URLS`. Ako ih ima više, svaka ide u svoj red.
+- Sprema se samo datum dolaska i odlaska, bez imena gostiju. Ako povlačenje ne uspije, ostaje zadnja poznata zauzetost.

@@ -1,0 +1,23 @@
+name: Zauzetost s Bookinga
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: zauzetost
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/zauzetost.py
+        env:
+          ICAL_URLS: ${{ secrets.ICAL_URLS }}
+      - run: |
+          git diff --quiet availability.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update availability" availability.json
+          git push

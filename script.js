@@ -1,5 +1,6 @@
 (() => {
   const S = window.SITE, T = window.I18N;
+  S.rates = S.rates.filter(r => r.to > new Date().toISOString().slice(0, 10)); // past seasons drop out by themselves
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -74,10 +75,10 @@
 
     $("#rates-grid").innerHTML = !S.rates.length
       ? `<div class="rate rate-onreq" data-reveal="up"><i data-lucide="calendar-search"></i><div><h3>${esc(t("rates.onreq"))}</h3><p class="muted">${esc(t("rates.onreqText"))}</p></div><a href="#book" class="btn btn-small">${esc(t("rates.ask"))}</a></div>`
-      : S.rates.map((r, i) =>
-      `<div class="rate${r.featured ? " featured" : ""}" data-reveal="up" style="--d:${i * .12}s">
-        ${r.featured ? `<span class="tag">★</span>` : ""}<h3>${esc(t("rates." + r.key))}</h3>
-        <p class="price">${S.currency}${r.price}<small> ${esc(t("rates.night"))}</small></p><p class="muted small">${esc(r.months[lang] || r.months.en)}</p></div>`).join("");
+      : S.rates.map(r => `<button type="button" class="rate" data-reveal="up" data-from="${r.from}"><h3>${esc(rateSpan(r))}</h3>
+        <p class="price">${money(r.price)}<small> ${esc(t("rates.night"))}</small></p><p class="muted small">${esc(t("rates.week"))}: ${money(r.price * 7)}</p>
+        <span class="rate-go">${esc(t("rates.pick"))} <i data-lucide="arrow-right"></i></span></button>`).join("");
+    $("#rates-note").textContent = S.rates.length ? stayText("rates.min") : "";
 
     const rl = t("rules");
     $("#rules-grid").innerHTML = S.rules.map(([ic, k], i) => rl[k] ? `<div class="rule" data-reveal="up" style="--d:${(i % 4) * .08}s">
@@ -470,20 +471,33 @@
   const form = $("#enquiry"), note = $("#form-note"), est = $("#estimate");
   const today = new Date().toISOString().split("T")[0];
   form.arrival.min = today; form.departure.min = today;
-  const SEASON = { 0: "low", 1: "low", 2: "low", 3: "mid", 4: "mid", 5: "mid", 6: "high", 7: "high", 8: "mid", 9: "mid", 10: "low", 11: "low" };
+  /* Seasonal prices: a night outside every season is closed. */
+  function rateFor(d) { return S.rates.find(r => d >= r.from && d < r.to); }
+  function money(n) { return new Intl.NumberFormat(lang, { style: "currency", currency: "EUR", maximumFractionDigits: 0, useGrouping: "always" }).format(n); }
+  function stayText(key) { return t(key).replace("{n}", S.minNights).replace("{s}", S.shortNights); }
+  function rateSpan(r) {
+    const end = new Date(r.to + "T12:00"); end.setDate(end.getDate() - 1);
+    return new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }).formatRange(new Date(r.from + "T12:00"), end);
+  }
+  function nightsBetween(a, d) { return Math.round((new Date(d + "T12:00") - new Date(a + "T12:00")) / 864e5); }
   function updateEstimate() {
     const a = form.arrival.value, d = form.departure.value;
-    if (!S.rates.length || !a || !d || d <= a) { est.textContent = ""; return; }
-    let total = 0, n = 0;
-    for (let dt = new Date(a + "T12:00"); dt < new Date(d + "T12:00"); dt.setDate(dt.getDate() + 1)) {
-      const r = S.rates.find(x => x.key === SEASON[dt.getMonth()]); total += r ? r.price : 0; n++;
-    }
-    est.textContent = `${n} ${t("form.nights")} · ${t("form.est")}: ${S.currency}${total.toLocaleString(lang)}`;
+    if (!S.rates.length || !a || !d || d <= a || !isFreeStay(a, d) || nightsBetween(a, d) < S.shortNights) { est.textContent = ""; return; }
+    let total = 0; const n = nightsBetween(a, d);
+    for (let x = a; x < d; x = addDays(x, 1)) total += rateFor(x).price;
+    est.textContent = `${n} ${t("form.nights")} · ${t("form.est")}: ${money(total)}`;
     est.classList.remove("pop"); est.offsetWidth; est.classList.add("pop");
+  }
+  /* Says what is wrong (or worth knowing) about a chosen stay. */
+  function stayHint() {
+    if (!selA || !selD) return calHint();
+    if (!isFreeStay(selA, selD)) return calHint(t("cal.taken"), true);
+    if (nightsBetween(selA, selD) < S.shortNights) return calHint(stayText("cal.short"), true);
+    calHint();
   }
   const syncFromInputs = () => {
     selA = form.arrival.value; selD = form.departure.value > selA ? form.departure.value : "";
-    if (selA && selD && !isFreeStay(selA, selD)) calHint(t("cal.taken"), true); else calHint();
+    stayHint();
     renderCal();
   };
   form.arrival.addEventListener("change", () => { form.departure.min = form.arrival.value || today; updateEstimate(); syncFromInputs(); });
@@ -499,6 +513,7 @@
     if (!d.name || !/^\S+@\S+\.\S+$/.test(d.email || "") || !d.arrival || !d.departure) return fail(t("form.err"));
     if (d.departure <= d.arrival) return fail(t("form.err2"));
     if (!isFreeStay(d.arrival, d.departure)) return fail(t("cal.taken"));
+    if (nightsBetween(d.arrival, d.departure) < S.shortNights) return fail(stayText("cal.short"));
     note.className = "form-note full"; note.textContent = "";
     const lines = [
       `Villa Maria Nives – ${t("send.subject")}`,
@@ -531,7 +546,8 @@
   let booked = new Set(), avail = null, selA = "", selD = "", editing = false, draft = null;
   const monthStart = dt => new Date(dt.getFullYear(), dt.getMonth(), 1);
   const firstMonth = monthStart(new Date());
-  let calStart = firstMonth;
+  const firstOpen = S.rates.find(r => r.to > todayIso);
+  let calStart = firstOpen && firstOpen.from > todayIso ? monthStart(new Date(firstOpen.from + "T12:00")) : firstMonth;
   function nightsFrom(ranges) {
     const s = new Set();
     (Array.isArray(ranges) ? ranges : []).forEach(r => {
@@ -545,8 +561,15 @@
     [...set].sort().forEach(d => { const last = out[out.length - 1]; if (last && last[1] === d) last[1] = addDays(d, 1); else out.push([d, addDays(d, 1)]); });
     return out;
   }
-  function isFreeStay(a, b) { for (let d = a, i = 0; d < b && i < 400; d = addDays(d, 1), i++) if (booked.has(d)) return false; return true; }
-  function calHint(msg, warn) { const h = $("#cal-hint"); h.textContent = msg || t(editing ? "own.hint" : "cal.hint"); h.classList.toggle("warn", !!warn); }
+  function isFreeStay(a, b) { for (let d = a, i = 0; d < b && i < 400; d = addDays(d, 1), i++) if (isTaken(d)) return false; return true; }
+  function isClosed(d) { return S.rates.length > 0 && !rateFor(d); }
+  function isTaken(d) { return booked.has(d) || isClosed(d); }
+  function defaultHint() {
+    if (editing) return t("own.hint");
+    if (selA && !selD) return t("cal.pickDep");
+    return selA && nightsBetween(selA, selD) < S.minNights ? stayText("cal.ask") : t("cal.hint");
+  }
+  function calHint(msg, warn) { const h = $("#cal-hint"); h.textContent = msg || defaultHint(); h.classList.toggle("warn", !!warn); }
 
   function renderCal() {
     const nights = editing ? draft : booked, count = innerWidth <= 640 ? 1 : 2;
@@ -559,12 +582,12 @@
         + wd.map(w => `<span class="cal-wd" aria-hidden="true">${esc(w)}</span>`).join("")
         + "<span></span>".repeat((m.getDay() + 6) % 7);
       for (let n = 1; n <= days; n++) {
-        const d = iso(new Date(m.getFullYear(), m.getMonth(), n)), past = d < todayIso, taken = nights.has(d);
+        const d = iso(new Date(m.getFullYear(), m.getMonth(), n)), past = d < todayIso, taken = nights.has(d), closed = !editing && !taken && isClosed(d), rate = !editing && !past && !taken && rateFor(d);
         const inSel = !editing && selA && (selD ? d >= selA && d <= selD : d === selA);
         const edge = !editing && (d === selA || d === selD);
-        const cls = ["cal-day", taken && "taken", inSel && "sel", edge && "edge"].filter(Boolean).join(" ");
-        const label = `${fmtDate(d)} · ${t(taken ? "cal.booked" : "cal.free")}`;
-        html += `<button type="button" class="${cls}" data-d="${d}"${past ? " disabled" : ""} aria-label="${esc(label)}" aria-pressed="${editing ? taken : !!inSel}">${n}</button>`;
+        const cls = ["cal-day", taken && "taken", closed && "closed", inSel && "sel", edge && "edge"].filter(Boolean).join(" ");
+        const label = `${fmtDate(d)} · ${t(taken ? "cal.booked" : closed ? "cal.closed" : "cal.free")}${rate ? ` · ${money(rate.price)}` : ""}`;
+        html += `<button type="button" class="${cls}" data-d="${d}"${past ? " disabled" : ""} aria-label="${esc(label)}" aria-pressed="${editing ? taken : !!inSel}">${n}${rate ? `<small>${money(rate.price)}</small>` : ""}</button>`;
       }
       html += "</div></div>";
     }
@@ -585,13 +608,19 @@
     const d = b.dataset.d;
     if (editing) { draft.has(d) ? draft.delete(d) : draft.add(d); renderCal(); return; }
     if (!selA || selD || d <= selA) {
-      if (booked.has(d)) { selA = selD = ""; calHint(t("cal.noArrival"), true); }
-      else { selA = d; selD = ""; calHint(t("cal.pickDep")); }
+      if (isTaken(d)) { selA = selD = ""; calHint(t(isClosed(d) ? "cal.isClosed" : "cal.noArrival"), true); }
+      else { selA = d; selD = ""; calHint(); }
     } else if (!isFreeStay(selA, d)) {
-      selA = booked.has(d) ? "" : d; selD = ""; calHint(t("cal.taken"), true);
-    } else { selD = d; calHint(); }
+      selA = isTaken(d) ? "" : d; selD = ""; calHint(t("cal.taken"), true);
+    } else if (nightsBetween(selA, d) < S.shortNights) { calHint(stayText("cal.short"), true); }
+    else { selD = d; stayHint(); }
     form.arrival.value = selA; form.departure.value = selD; form.departure.min = selA || today;
     updateEstimate(); renderCal();
+  });
+  $("#rates-grid").addEventListener("click", e => {
+    const b = e.target.closest("[data-from]"); if (!b) return;
+    const m = monthStart(new Date(b.dataset.from + "T12:00")); calStart = m < firstMonth ? firstMonth : m; renderCal();
+    if (lenis) lenis.scrollTo("#cal", { offset: -110 }); else $("#cal").scrollIntoView();
   });
   fetch("availability.json", { cache: "no-store" })
     .then(r => r.ok ? r.json() : null)

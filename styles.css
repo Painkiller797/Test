@@ -624,3 +624,18 @@ h2.letters:not(.go)::after { clip-path: inset(0 100% 0 0); transition: none; }
 @keyframes film-ring { from { opacity: .8; transform: scale(1); } to { opacity: 0; transform: scale(1.6); } }
 @media (max-width: 640px) { .film-btn { width: 68px; height: 68px; margin: -34px; } .film-btn svg { width: 27px; height: 27px; } .film-label { bottom: 12px; font-size: .85rem; } }
 @media (prefers-reduced-motion: reduce) { .film-btn::before { animation: none; } .film-play img { transition: none; } }
+
+/* ---------- Seasonal prices ---------- */
+button.rate { width: 100%; font: inherit; color: inherit; cursor: pointer; padding: 32px 22px 24px; }
+button.rate h3 { margin: 0; font: 600 1.05rem var(--sans); }
+button.rate .small { margin: 6px 0 0; }
+button.rate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.rate-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; font-weight: 600; font-size: .9rem; color: var(--accent); }
+.rate-go svg { width: 16px; height: 16px; transition: translate .35s var(--ease); }
+.rate:hover .rate-go svg { translate: 5px 0; }
+.rates-note { margin: 26px auto 44px; max-width: 640px; }
+.cal-day { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.cal-day small { font-size: .6rem; font-weight: 500; opacity: .75; margin-top: 2px; }
+.cal-day.closed { background: transparent; color: var(--muted); opacity: .55; }
+.cal-day.closed.edge { background: var(--accent); color: #fff; opacity: 1; }
+.sw-closed { border: 1px solid var(--border); }
