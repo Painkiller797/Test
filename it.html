@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="it" data-lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- SEO: ovaj dio piše tools/stranice.mjs -->
+  <title>Villa Maria Nives · Casa vacanze a Rovigno per 12 persone</title>
+  <meta name="description" content="Casa vacanze a Rovigno, Istria per 12 persone: 6 camere, 3 cucine, 5 terrazze, giardino e parcheggio privato. Spiaggia a 1,7 km. Prenotate dal proprietario.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Villa Maria Nives">
+  <meta property="og:title" content="Villa Maria Nives · Casa vacanze a Rovigno per 12 persone">
+  <meta property="og:description" content="Casa vacanze a Rovigno, Istria per 12 persone: 6 camere, 3 cucine, 5 terrazze, giardino e parcheggio privato. Spiaggia a 1,7 km. Prenotate dal proprietario.">
+  <meta property="og:locale" content="it_IT">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"VacationRental","name":"Villa Maria Nives","identifier":"villa-maria-nives-rovinj","description":"Casa vacanze a Rovigno, Istria per 12 persone: 6 camere, 3 cucine, 5 terrazze, giardino e parcheggio privato. Spiaggia a 1,7 km. Prenotate dal proprietario.","address":{"@type":"PostalAddress","streetAddress":"Cocaletto 93b","postalCode":"52210","addressLocality":"Rovinj","addressRegion":"Istra","addressCountry":"HR"},"geo":{"@type":"GeoCoordinates","latitude":45.05698,"longitude":13.6945},"telephone":"+385 95 392 2353","knowsLanguage":["hr","en","de","it"],"sameAs":["https://www.booking.com/hotel/hr/villa-nives-rovinj.html"],"containsPlace":{"@type":"Accommodation","additionalType":"EntirePlace","occupancy":{"@type":"QuantitativeValue","value":12},"numberOfBedrooms":6,"numberOfBathroomsTotal":4,"floorSize":{"@type":"QuantitativeValue","value":230,"unitCode":"MTK"},"amenityFeature":[{"@type":"LocationFeatureSpecification","name":"wifi","value":true},{"@type":"LocationFeatureSpecification","name":"parkingType","value":"Free"},{"@type":"LocationFeatureSpecification","name":"ac","value":true},{"@type":"LocationFeatureSpecification","name":"kitchen","value":true}]}}</script>
+  <!-- /SEO -->
+  <meta name="theme-color" content="#0b5d66">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="images/ikona-180.png">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin-wght-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preload" as="image" href="images/dron-poster.webp" fetchpriority="high">
+</head>
+<body>
+
+<!-- Opening intro: once per visit, skipped for "reduced motion". CSS-driven, so it can never get stuck. -->
+<script>
+  (() => { let seen = false; try { seen = sessionStorage.getItem("intro"); sessionStorage.setItem("intro", "1"); } catch {}
+    if (!seen && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("intro"); })();
+</script>
+<div class="intro-screen" id="intro" aria-hidden="true">
+  <div class="intro-half"></div><div class="intro-half"></div>
+  <div class="intro-logo">
+    <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" pathLength="1"/><path d="M42 82V38L78 82V38" pathLength="1"/></svg>
+    <p>Villa Maria Nives</p>
+  </div>
+</div>
+
+<div class="progress" aria-hidden="true"></div>
+
+<header class="site-header">
+  <a class="logo" href="#top"><span class="logo-mark">N</span><span>Villa Maria Nives</span></a>
+  <nav id="nav">
+    <a href="#about" data-i18n="nav.about">La casa</a>
+    <a href="#amenities" data-i18n="nav.amenities">Servizi</a>
+    <a href="#gallery" data-i18n="nav.gallery">Galleria</a>
+    <a href="#rates" data-i18n="nav.rates">Regole</a>
+    <a href="#location" data-i18n="nav.location">Posizione</a>
+    <a href="#faq" data-i18n="nav.faq">Info</a>
+  </nav>
+  <div class="header-actions">
+    <div class="lang" role="group" aria-label="Language">
+      <button data-lang="hr">HR</button><button data-lang="en">EN</button><button data-lang="de">DE</button><button data-lang="it">IT</button>
+    </div>
+    <a href="#book" class="btn btn-small" data-i18n="nav.book">Prenota</a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-photo" id="hero-photo"></div>
+    <svg class="hero-art" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f7c59f"/><stop offset=".45" stop-color="#f2a07b"/><stop offset="1" stop-color="#e9806e"/>
+        </linearGradient>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2a8a96"/><stop offset="1" stop-color="#0b4f58"/>
+        </linearGradient>
+      </defs>
+      <rect width="1440" height="800" fill="url(#sky)"/>
+      <circle class="sun" cx="1040" cy="380" r="90" fill="#ffe3b3"/>
+      <g class="layer" data-depth="0.15" fill="#c9746a" opacity=".55">
+        <path d="M0 520 Q240 470 480 500 T960 490 T1440 500 V800 H0Z"/>
+      </g>
+      <!-- Rovinj old town silhouette with St. Euphemia bell tower -->
+      <g class="layer" data-depth="0.3" fill="#6b3b4a">
+        <path d="M300 560 L300 500 L340 500 L340 470 L380 470 L380 455 L420 455 L420 480 L470 480 L470 440 L520 440 L520 420 L560 420 L560 430 L600 430
+                 L600 400 L640 400 L640 390 L660 390 L660 230 L666 230 L670 170 L674 230 L680 230 L680 390 L700 390 L700 410 L760 410 L760 440 L800 440
+                 L800 455 L850 455 L850 470 L900 470 L900 490 L950 490 L950 505 L1010 505 L1010 520 L1080 520 L1080 560 Z"/>
+        <rect x="652" y="300" width="36" height="4" fill="#f7c59f" opacity=".5"/>
+      </g>
+      <g class="layer" data-depth="0.5">
+        <rect y="555" width="1440" height="245" fill="url(#sea)"/>
+        <g class="shimmer" fill="#ffe3b3" opacity=".6">
+          <rect x="980" y="580" width="120" height="3" rx="2"/><rect x="1000" y="600" width="80" height="3" rx="2"/>
+          <rect x="1015" y="620" width="50" height="3" rx="2"/><rect x="1025" y="640" width="30" height="3" rx="2"/>
+        </g>
+      </g>
+      <g class="boat" fill="#fff6ea"><path d="M0 0 L60 0 L50 12 L10 12 Z"/><path d="M28 0 L28 -46 L52 -6 Z" opacity=".9"/></g>
+    </svg>
+    <div class="waves" aria-hidden="true">
+      <svg viewBox="0 0 2880 120" preserveAspectRatio="none"><path class="w1" d="M0 60 Q180 20 360 60 T720 60 T1080 60 T1440 60 T1800 60 T2160 60 T2520 60 T2880 60 V120 H0Z"/></svg>
+      <svg viewBox="0 0 2880 120" preserveAspectRatio="none"><path class="w2" d="M0 70 Q240 30 480 70 T960 70 T1440 70 T1920 70 T2400 70 T2880 70 V120 H0Z"/></svg>
+    </div>
+    <div class="hero-inner">
+      <p class="eyebrow reveal-load" style="--d:.1s"><span data-i18n="hero.eyebrow">Rovigno · Istria · Croazia</span></p>
+      <h1 class="split" data-i18n="hero.title">Il vostro angolo mediterraneo a Rovigno</h1>
+      <p class="lead reveal-load" style="--d:.9s" data-i18n="hero.lead">Villa Maria Nives – una casa indipendente per fino a 12 ospiti, con giardino, terrazze e vista mare, nella tranquilla zona di Cocaletto vicino a Rovigno.</p>
+      <div class="hero-cta reveal-load" style="--d:1.1s">
+        <a href="#book" class="btn btn-glow" data-i18n="hero.cta">Verifica disponibilità</a>
+        <a href="#gallery" class="btn btn-ghost" data-i18n="hero.cta2">Vedi la galleria</a>
+      </div>
+    </div>
+    <div class="hero-nav" id="hero-nav"></div>
+    <a href="#facts" class="scroll-cue" aria-label="Scroll"><span></span></a>
+  </section>
+
+  <!-- QUICK FACTS -->
+  <section class="facts" id="facts" data-reveal="up">
+    <div><i data-lucide="users"></i><strong data-count="guests">0</strong><span data-i18n="facts.guests">Ospiti</span></div>
+    <div><i data-lucide="bed-double"></i><strong data-count="bedrooms">0</strong><span data-i18n="facts.bedrooms">Camere</span></div>
+    <div><i data-lucide="bath"></i><strong data-count="bathrooms">0</strong><span data-i18n="facts.bathrooms">Bagni</span></div>
+    <div><i data-lucide="chef-hat"></i><strong data-count="kitchens">0</strong><span data-i18n="facts.kitchens">Cucine</span></div>
+    <div><i data-lucide="ruler"></i><strong data-count="size">0</strong><span data-i18n="facts.size">m² di spazio</span></div>
+    <div><i data-lucide="star"></i><strong data-count="rating" data-decimals="1">0</strong><span data-i18n="facts.rating">Voto ospiti</span></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="section two-col">
+    <div data-reveal="left">
+      <p class="kicker" data-i18n="about.kicker">Benvenuti</p>
+      <h2 data-i18n="about.title">Tutta la casa solo per voi</h2>
+      <p data-i18n="about.p1">Villa Maria Nives è una spaziosa casa indipendente di 230 m² con ingresso privato, un giardino pieno di alberi da frutto e parcheggio privato gratuito. Dalla terrazza e dal balcone si vedono il mare, la città e il giardino.</p>
+      <p data-i18n="about.p2">Ci sono sei camere da letto, un soggiorno, tre cucine attrezzate, quattro bagni con bidet e doccia e cinque terrazze. La casa è climatizzata, con TV satellitare a schermo piatto, Netflix e una console di gioco.</p>
+      <ul class="rooms" id="rooms"></ul>
+    </div>
+    <div class="photo-stack" >
+      <div class="ph ph-a tilt" data-reveal="wipe" data-photo="1"></div>
+      <div class="ph ph-b tilt" data-reveal="circle" data-photo="2"></div>
+      <div class="badge-float"><strong>Rovinj</strong><span>Istra · Hrvatska</span></div>
+    </div>
+  </section>
+
+  <!-- FILM -->
+  <section class="section film" id="film">
+    <p class="kicker center" data-i18n="film.kicker">Film</p>
+    <h2 data-i18n="film.title" data-reveal="up">Dal cancello alla vista mare</h2>
+    <div class="film-frame" id="film-frame">
+      <button type="button" class="film-play" id="film-play">
+        <img src="images/film-poster.webp" width="1600" height="900" alt="" loading="lazy" decoding="async">
+        <span class="film-btn"><i data-lucide="play"></i></span>
+        <span class="film-label" data-i18n="film.play">Guarda il film · 25 s, con musica</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- STORY: the photo stays in place while the day unfolds -->
+  <section class="story" id="story" aria-labelledby="story-title">
+    <div class="story-stage">
+      <div class="story-photos" id="story-photos" aria-hidden="true"></div>
+      <div class="story-text">
+        <h2 class="kicker" id="story-title" data-i18n="story.kicker">Una giornata a Villa Maria Nives</h2>
+        <div class="story-steps" id="story-steps"></div>
+      </div>
+      <div class="story-bars" id="story-bars" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- AMENITIES -->
+  <section id="amenities" class="section alt">
+    <p class="kicker center" data-i18n="amen.kicker">Servizi</p>
+    <h2 data-i18n="amen.title" data-reveal="up">Tutto per una vacanza perfetta</h2>
+    <div class="grid amenities" id="amenities-grid"></div>
+    <div class="amen-more">
+      <button class="btn btn-ghost-dark" id="amen-toggle" aria-expanded="false" aria-controls="amen-all"><span data-i18n="amen.all">Mostra tutti i servizi</span> <i data-lucide="chevron-down"></i></button>
+    </div>
+    <div class="amen-all" id="amen-all"><div><div class="amen-groups" id="amen-groups"></div></div></div>
+  </section>
+
+  <!-- HOUSE TOUR: moves sideways while you scroll down (swipe on phones) -->
+  <section class="tour" id="tour" aria-labelledby="tour-title">
+    <div class="tour-stage">
+      <div class="tour-head">
+        <div><p class="kicker" data-i18n="tour.kicker">Visita alla casa</p><h2 id="tour-title" data-i18n="tour.title">Passeggiate per la casa</h2></div>
+        <p class="tour-count" id="tour-count" aria-hidden="true"></p>
+      </div>
+      <div class="tour-view" id="tour-view"><div class="tour-track" id="tour-track"></div></div>
+      <div class="tour-bar" aria-hidden="true"><i id="tour-bar"></i></div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery" class="section">
+    <p class="kicker center" data-i18n="gal.kicker">Galleria</p>
+    <h2 data-i18n="gal.title" data-reveal="up">Uno sguardo alla casa</h2>
+    <div class="gal-filter" id="gal-filter" role="group"></div>
+    <div class="gallery" id="gallery-grid"></div>
+    <div class="amen-more" id="gal-more-wrap" hidden><button class="btn btn-ghost-dark" id="gal-more"><i data-lucide="images"></i> <span></span></button></div>
+  </section>
+
+  <!-- RATES -->
+  <section id="rates" class="section alt">
+    <p class="kicker center" data-i18n="rates.kicker">Prezzi e regole</p>
+    <h2 data-i18n="rates.title" data-reveal="up">Prezzi e regole della casa</h2>
+    <div class="grid rates" id="rates-grid"></div>
+    <p class="center muted rates-note" id="rates-note"></p>
+    <div class="rules" id="rules-grid"></div>
+  </section>
+
+  <!-- LOCATION -->
+  <section id="location" class="section two-col">
+    <div data-reveal="left">
+      <p class="kicker" data-i18n="loc.kicker">Posizione</p>
+      <h2 data-i18n="loc.title">La quiete dell'Istria, vicino a Rovigno</h2>
+      <p data-i18n="loc.p">La casa si trova nella tranquilla zona di Cocaletto, a sud-est di Rovigno. La spiaggia di Polari dista 2,9 km e il centro storico con la cattedrale di Sant'Eufemia circa 7 km. Nelle vicinanze ci sono il castelliere preistorico di Monkodonja e ristoranti di cucina istriana.</p>
+      <a class="btn btn-small maps-btn" id="maps-link" target="_blank" rel="noopener"><i data-lucide="map-pin"></i> <span data-i18n="loc.maps">Apri in Google Maps</span></a>
+    </div>
+    <div class="map-wrap" data-reveal="zoom">
+      <div class="map-card" id="map-card" data-src="https://maps.google.com/maps?q=45.05698,13.6945(Villa%20Maria%20Nives)&amp;z=14&amp;output=embed">
+        <b></b><span>Villa Maria Nives<small>Cocaletto 93b, Rovinj</small></span>
+        <button type="button" class="btn btn-small" id="map-load"><i data-lucide="map"></i> <span data-i18n="loc.load">Mostra Google Maps</span></button>
+        <em>© OpenStreetMap · Overture Maps</em>
+      </div>
+    </div>
+    <figure class="route" id="route">
+      <figcaption><strong data-i18n="route.title">Dalla villa al mare e in città</strong><span class="muted small" data-i18n="route.note">In bici, in auto o a piedi</span></figcaption>
+      <div class="route-map">
+        <div class="route-stage">
+          <img src="images/karta-ruta.webp" width="2100" height="1397" alt="" loading="lazy" decoding="async">
+          <img class="route-detail" id="route-detail" data-src="images/karta-pjeske.webp" width="1800" height="1197" alt="">
+          <svg viewBox="0 0 2100 1397" aria-hidden="true">
+            <defs>
+              <mask id="m-car" maskUnits="userSpaceOnUse" x="0" y="0" width="2100" height="1397"><path id="route-by-car" d="M1811 1051L1818 1029L1825 932L1800 922L1767 897L1743 870L1728 821L1714 801L1631 735L1471 573L1463 556L1449 499L1410 422L1376 381L1337 300L1311 268L1297 257L1273 252L1242 259L1227 267L1194 293L1164 302L1151 301L1115 291L1097 291L1082 296L1070 305L987 323L914 317L827 292L811 292L800 284L725 270L678 279L642 280L600 276L554 262L539 291L486 311L480 295L444 291L420 282L416 274L412 275L412 269"/></mask>
+              <mask id="m-walk" maskUnits="userSpaceOnUse" x="0" y="0" width="2100" height="1397"><path id="route-by-foot" d="M1811.0 1051.0L1800.1 1055.4L1786.0 1063.2L1796.8 1092.7L1796.3 1097.2L1794.5 1098.2L1771.5 1107.9L1769.8 1107.3L1759.0 1088.9L1748.7 1093.4L1738.8 1096.0L1728.9 1096.7L1725.8 1093.5L1726.5 1092.4L1724.0 1094.3L1708.9 1096.8L1703.0 1100.2L1690.9 1097.3L1683.7 1112.8L1679.0 1113.4L1677.1 1116.1L1661.7 1119.7L1640.4 1130.9L1641.7 1134.3L1644.7 1136.3L1648.7 1142.1L1652.1 1149.1L1663.2 1160.7L1689.1 1204.9L1701.7 1218.5L1716.0 1239.9L1727.1 1253.1L1734.6 1259.9L1738.5 1275.5L1739.2 1277.2L1742.7 1278.6L1731.3 1288.6L1716.4 1304.3L1707.5 1320.2L1701.0 1325.1L1683.6 1332.8"/></mask>
+            </defs>
+            <g class="r-car"><path class="by-car" mask="url(#m-car)" d="M1811 1051L1818 1029L1825 932L1800 922L1767 897L1743 870L1728 821L1714 801L1631 735L1471 573L1463 556L1449 499L1410 422L1376 381L1337 300L1311 268L1297 257L1273 252L1242 259L1227 267L1194 293L1164 302L1151 301L1115 291L1097 291L1082 296L1070 305L987 323L914 317L827 292L811 292L800 284L725 270L678 279L642 280L600 276L554 262L539 291L486 311L480 295L444 291L420 282L416 274L412 275L412 269"/></g>
+            <g class="r-bike"><path class="road-bg" d="M1811 1051L1818 1029L1825 932L1804 925L1784 911L1745 874L1728 871L1703 925L1665 940L1653 941L1608 928L1573 923L1555 925L1523 915L1489 915L1484 902L1435 891L1419 882L1371 839L1360 834L1323 892L1306 879L1299 899L1291 896L1286 908L1281 906L1275 919L1267 921L1268 927L1261 933L1247 924L1225 924L1218 927L1195 917L1160 911L1157 910L1155 901L1121 912L1069 919L1057 915L1051 906L1048 860L1024 847L995 841L954 781L917 776L872 777L840 774L824 777L822 757L807 741L786 733L768 730L744 743L720 740L698 742L678 726L675 718L660 720L646 716L638 717L613 739L583 787L568 798L550 801L522 800L504 792L491 781L488 784L473 782L457 793L455 748L465 717L459 685L416 705L369 694L348 694L336 701L313 740L289 762L267 753L255 735L223 703L206 676L203 652L198 652L198 650L197 651L195 649L193 648L197 651L198 650L198 652L203 652L202 642L208 629L227 618L256 621L276 644L292 675L301 682L302 677L308 676L349 674L416 656L437 634L433 611L437 600L463 583L472 582L477 574L474 562L454 562L432 555L417 544L411 542L403 540L403 540L403 541L405 542L405 544L393 528L397 503L423 451L424 434L437 407L456 384L487 371L492 366L481 332L485 319L479 297L481 281L475 259L446 229L425 215L380 195"/><path class="road" id="route-road" d="M1811 1051L1818 1029L1825 932L1804 925L1784 911L1745 874L1728 871L1703 925L1665 940L1653 941L1608 928L1573 923L1555 925L1523 915L1489 915L1484 902L1435 891L1419 882L1371 839L1360 834L1323 892L1306 879L1299 899L1291 896L1286 908L1281 906L1275 919L1267 921L1268 927L1261 933L1247 924L1225 924L1218 927L1195 917L1160 911L1157 910L1155 901L1121 912L1069 919L1057 915L1051 906L1048 860L1024 847L995 841L954 781L917 776L872 777L840 774L824 777L822 757L807 741L786 733L768 730L744 743L720 740L698 742L678 726L675 718L660 720L646 716L638 717L613 739L583 787L568 798L550 801L522 800L504 792L491 781L488 784L473 782L457 793L455 748L465 717L459 685L416 705L369 694L348 694L336 701L313 740L289 762L267 753L255 735L223 703L206 676L203 652L198 652L198 650L197 651L195 649L193 648L197 651L198 650L198 652L203 652L202 642L208 629L227 618L256 621L276 644L292 675L301 682L302 677L308 676L349 674L416 656L437 634L433 611L437 600L463 583L472 582L477 574L474 562L454 562L432 555L417 544L411 542L403 540L403 540L403 541L405 542L405 544L393 528L397 503L423 451L424 434L437 407L456 384L487 371L492 366L481 332L485 319L479 297L481 281L475 259L446 229L425 215L380 195"/></g>
+            <g class="r-walk"><path class="to-camp" d="M1640.4 1130.9L1635.6 1130.0L1631.3 1124.7L1628.3 1118.4L1626.3 1127.7L1623.6 1138.6L1628.3 1144.6L1629.0 1151.2L1624.6 1157.2L1621.3 1159.9L1621.7 1167.5"/><g mask="url(#m-walk)"><path class="road-bg" d="M1811.0 1051.0L1800.1 1055.4L1786.0 1063.2L1796.8 1092.7L1796.3 1097.2L1794.5 1098.2L1771.5 1107.9L1769.8 1107.3L1759.0 1088.9L1748.7 1093.4L1738.8 1096.0L1728.9 1096.7L1725.8 1093.5L1726.5 1092.4L1724.0 1094.3L1708.9 1096.8L1703.0 1100.2L1690.9 1097.3L1683.7 1112.8L1679.0 1113.4L1677.1 1116.1L1661.7 1119.7L1640.4 1130.9L1641.7 1134.3L1644.7 1136.3L1648.7 1142.1L1652.1 1149.1L1663.2 1160.7L1689.1 1204.9L1701.7 1218.5L1716.0 1239.9L1727.1 1253.1L1734.6 1259.9L1738.5 1275.5L1739.2 1277.2L1742.7 1278.6L1731.3 1288.6L1716.4 1304.3L1707.5 1320.2L1701.0 1325.1L1683.6 1332.8"/><path class="by-foot" d="M1811.0 1051.0L1800.1 1055.4L1786.0 1063.2L1796.8 1092.7L1796.3 1097.2L1794.5 1098.2L1771.5 1107.9L1769.8 1107.3L1759.0 1088.9L1748.7 1093.4L1738.8 1096.0L1728.9 1096.7L1725.8 1093.5L1726.5 1092.4L1724.0 1094.3L1708.9 1096.8L1703.0 1100.2L1690.9 1097.3L1683.7 1112.8L1679.0 1113.4L1677.1 1116.1L1661.7 1119.7L1640.4 1130.9L1641.7 1134.3L1644.7 1136.3L1648.7 1142.1L1652.1 1149.1L1663.2 1160.7L1689.1 1204.9L1701.7 1218.5L1716.0 1239.9L1727.1 1253.1L1734.6 1259.9L1738.5 1275.5L1739.2 1277.2L1742.7 1278.6L1731.3 1288.6L1716.4 1304.3L1707.5 1320.2L1701.0 1325.1L1683.6 1332.8"/></g></g>
+          </svg>
+          <ol id="route-stops"></ol>
+          <span class="route-car r-car" id="mk-car" aria-hidden="true"><i data-lucide="car"></i></span>
+          <span class="route-car r-walk" id="mk-walk" aria-hidden="true"><i data-lucide="footprints"></i></span>
+          <span class="route-car r-bike" id="mk-bike" aria-hidden="true"><i data-lucide="bike"></i></span>
+        </div>
+        <small class="route-credit">© OpenStreetMap · Overture Maps</small>
+      </div>
+      <div class="route-modes" role="group">
+        <button type="button" data-mode="bike" aria-pressed="false"><i data-lucide="bike"></i><span data-i18n="route.pan">Percorso panoramico in bici: circa 11 km</span></button>
+        <button type="button" data-mode="car" aria-pressed="false"><i data-lucide="car"></i><span data-i18n="route.car">In auto al centro storico: circa 7 km</span></button>
+        <button type="button" data-mode="walk" aria-pressed="false"><i data-lucide="footprints"></i><span data-i18n="route.walk">A piedi alla spiaggia Veštar: circa 1,7 km</span></button>
+      </div>
+      <p class="muted small route-hint" id="route-hint"></p>
+    </figure>
+    <div class="dist-groups" id="distances"></div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section id="reviews" class="section alt reviews-section">
+    <p class="kicker center" data-i18n="rev.kicker">Recensioni</p>
+    <h2 data-i18n="rev.title" data-reveal="up">Cosa dicono i nostri ospiti</h2>
+    <div class="score" data-reveal="zoom"><span class="score-num" id="score-num"></span><span class="stars">★★★★★</span><span class="score-label"><strong data-i18n="rev.label">Eccezionale</strong> · <span id="rev-count"></span> <span data-i18n="rev.count">recensioni su Booking.com</span></span></div>
+    <div class="carousel" id="carousel" data-reveal="up">
+      <div class="track" id="track"></div>
+      <div class="dots" id="dots"></div>
+    </div>
+  </section>
+
+  <!-- BOOKING -->
+  <section id="book" class="section book">
+    <div class="book-card" data-reveal="up">
+      <p class="kicker center" data-i18n="book.kicker">Prenotazione</p>
+      <h2 data-i18n="book.title">Verifica disponibilità</h2>
+      <p class="muted center" data-i18n="book.sub">Inviate una richiesta – rispondiamo entro 24 ore. Prenotazione diretta senza commissioni.</p>
+      <div class="cal" id="cal">
+        <div class="cal-head">
+          <h3 data-i18n="cal.title">Disponibilità</h3>
+          <div class="cal-nav">
+            <button type="button" class="cal-btn" id="cal-prev"><i data-lucide="chevron-left"></i></button>
+            <button type="button" class="cal-btn" id="cal-next"><i data-lucide="chevron-right"></i></button>
+          </div>
+        </div>
+        <p class="cal-hint small" id="cal-hint" role="status"></p>
+        <div class="cal-months" id="cal-months"></div>
+        <div class="cal-legend small">
+          <span><i class="sw sw-free"></i><span data-i18n="cal.free">Libero</span></span>
+          <span><i class="sw sw-booked"></i><span data-i18n="cal.booked">Occupato</span></span>
+          <span><i class="sw sw-closed"></i><span data-i18n="cal.closed">Chiuso</span></span>
+          <span><i class="sw sw-sel"></i><span data-i18n="cal.sel">Le vostre date</span></span>
+          <span class="muted" id="cal-updated"></span>
+        </div>
+        <div class="cal-owner" id="cal-owner" hidden>
+          <button type="button" class="btn btn-small btn-ghost-dark" id="own-edit"><i data-lucide="pencil"></i><span data-i18n="own.edit">Edit availability</span></button>
+          <button type="button" class="btn btn-small" id="own-save" hidden><i data-lucide="check"></i><span data-i18n="own.save">Save availability</span></button>
+          <button type="button" class="btn btn-small btn-ghost-dark" id="own-cancel" hidden><span data-i18n="own.cancel">Cancel</span></button>
+          <p class="small" id="own-msg" role="status"></p>
+        </div>
+      </div>
+      <form id="enquiry" class="form" novalidate>
+        <label class="fl"><input name="name" id="f-name" required autocomplete="name" placeholder=" "><span data-i18n="form.name">Nome e cognome</span></label>
+        <label class="fl"><input name="email" id="f-email" type="email" required autocomplete="email" placeholder=" "><span data-i18n="form.email">E-mail</span></label>
+        <label class="fl"><input name="arrival" id="f-arrival" type="date" required><span class="up" data-i18n="form.arrival">Arrivo</span></label>
+        <label class="fl"><input name="departure" id="f-departure" type="date" required><span class="up" data-i18n="form.departure">Partenza</span></label>
+        <label class="fl"><select name="guests" id="guests-select"></select><span class="up" data-i18n="form.guests">Ospiti</span></label>
+        <div class="estimate" id="estimate" aria-live="polite"></div>
+        <label class="fl full"><textarea name="message" id="f-message" rows="4" placeholder=" "></textarea><span data-i18n="form.message">Messaggio (facoltativo)</span></label>
+        <button class="btn btn-glow full" type="submit"><span data-i18n="form.send">Invia richiesta</span> <i data-lucide="send"></i></button>
+        <p class="form-note full" id="form-note" role="status"></p>
+        <p class="full small muted center"><span data-i18n="priv.form">Usiamo i vostri dati solo per rispondere alla richiesta.</span> <a href="privatnost.html" class="priv-link" data-i18n="priv.link">Privacy</a></p>
+      </form>
+      <div class="send" id="send" hidden>
+        <h3 data-i18n="send.title">La vostra richiesta è pronta</h3>
+        <p class="muted" data-i18n="send.sub">Inviatela con un tocco. Rispondiamo entro 24 ore.</p>
+        <div class="send-actions">
+          <a class="btn" id="send-wa" target="_blank" rel="noopener"><i data-lucide="message-circle"></i><span>WhatsApp</span></a>
+          <button type="button" class="btn btn-ghost-dark" id="send-copy"><i data-lucide="copy"></i><span data-i18n="send.copy">Copia messaggio</span></button>
+          <a class="btn btn-ghost-dark" id="send-mail"><i data-lucide="mail"></i><span>E-mail</span></a>
+        </div>
+        <p class="small muted"><span data-i18n="send.or">Oppure inviatela voi a</span> <span class="copyable" id="send-addr"></span> · <span class="copyable" id="send-phone"></span></p>
+        <label class="sr-only" for="send-text" data-i18n="send.text">Testo della richiesta</label>
+        <textarea id="send-text" class="send-text" readonly rows="7"></textarea>
+      </div>
+      <p class="center small muted"><span data-i18n="book.or">Oppure prenotate su</span> <a id="booking-link" target="_blank" rel="noopener">Booking.com</a></p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="section alt">
+    <p class="kicker center" data-i18n="faq.kicker">Informazioni utili</p>
+    <h2 data-i18n="faq.title" data-reveal="up">Domande frequenti</h2>
+    <div class="faq" id="faq-list"></div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <svg class="footer-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q360 0 720 40 T1440 40 V0 H0Z"/></svg>
+  <div class="footer-inner">
+    <div><a class="logo" href="#top"><span class="logo-mark">N</span><span>Villa Maria Nives</span></a><p class="muted" id="footer-address"></p></div>
+    <div class="footer-contact">
+      <a id="footer-email"><i data-lucide="mail"></i><span></span></a>
+      <a id="footer-phone"><i data-lucide="phone"></i><span></span></a>
+    </div>
+  </div>
+  <p class="muted small center">© <span id="year"></span> Villa Maria Nives · Rovinj · <a href="privatnost.html" class="priv-link" data-i18n="priv.link">Privacy</a></p>
+</footer>
+
+<a href="#book" class="fab" aria-label="Book"><i data-lucide="calendar-check"></i></a>
+
+<div class="cursor" id="cursor" aria-hidden="true"><span></span></div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-cap" hidden>
+  <button class="lb-close" aria-label="Close"><i data-lucide="x"></i></button>
+  <button class="lb-prev" aria-label="Previous"><i data-lucide="chevron-left"></i></button>
+  <figure><div class="lb-img" id="lb-img"></div><figcaption id="lb-cap"></figcaption></figure>
+  <button class="lb-next" aria-label="Next"><i data-lucide="chevron-right"></i></button>
+</div>
+
+<script src="vendor/lucide.min.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="content.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>

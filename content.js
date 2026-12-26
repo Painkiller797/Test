@@ -4,6 +4,8 @@
    ⚠️  "PROVJERITI" = privremena vrijednost koju treba zamijeniti.
    ===================================================================== */
 window.SITE = {
+  siteUrl: "",   // adresa stranice kad kupite domenu, npr. "https://villamarianives.com"; zatim: node tools/stranice.mjs
+  owner: "",     // ime i prezime (ili naziv obrta) iznajmljivača za stranicu o privatnosti
   contactEmail: "massimo.pokrajac@gmail.com",
   phone: "+385 95 392 2353",
   address: "Cocaletto 93b, 52210 Rovinj, Hrvatska",
@@ -459,6 +461,17 @@ window.I18N = {
       "tour.kicker": "Rundgang", "tour.title": "Ein Rundgang durchs Haus", cats: { all: "Alle", out: "Außen und Garten", ter: "Terrassen und Aussicht", liv: "Wohnen und Küchen", bed: "Schlafzimmer", bath: "Bäder" } },
     it: { "film.kicker": "Film", "film.title": "Dal cancello alla vista mare", "film.play": "Guarda il film · 25 s, con musica",
       "tour.kicker": "Visita alla casa", "tour.title": "Passeggiate per la casa", cats: { all: "Tutte", out: "Esterni e giardino", ter: "Terrazze e vista", liv: "Soggiorno e cucine", bed: "Camere", bath: "Bagni" } },
+  };
+  for (const l in X) if (window.I18N[l]) Object.assign(window.I18N[l], X[l]);
+})();
+
+/* Naslov i opis za Google, karta, privatnost */
+(() => {
+  const X = {
+    hr: {"meta.title": "Villa Maria Nives · Kuća za odmor u Rovinju za 12 osoba", "meta.desc": "Kuća za odmor u Rovinju za 12 osoba: 6 spavaćih soba, 3 kuhinje, 5 terasa, vrt i privatni parking. Plaža na 1,7 km. Rezervirajte izravno kod vlasnika.", "loc.load": "Prikaži Google kartu", "priv.form": "Podatke koristimo samo za odgovor na vaš upit.", "priv.link": "Privatnost"},
+    en: {"meta.title": "Villa Maria Nives · Holiday House in Rovinj for 12 Guests", "meta.desc": "Holiday house in Rovinj, Croatia for 12 guests: 6 bedrooms, 3 kitchens, 5 terraces, garden and private parking. Beach 1.7 km away. Book direct with the owner.", "loc.load": "Show Google map", "priv.form": "We use your details only to answer your enquiry.", "priv.link": "Privacy"},
+    de: {"meta.title": "Villa Maria Nives · Ferienhaus in Rovinj für 12 Personen", "meta.desc": "Ferienhaus in Rovinj, Istrien für 12 Personen: 6 Schlafzimmer, 3 Küchen, 5 Terrassen, Garten und Privatparkplatz. Strand 1,7 km. Direkt beim Besitzer buchen.", "loc.load": "Google-Karte anzeigen", "priv.form": "Wir verwenden Ihre Angaben nur zur Beantwortung Ihrer Anfrage.", "priv.link": "Datenschutz"},
+    it: {"meta.title": "Villa Maria Nives · Casa vacanze a Rovigno per 12 persone", "meta.desc": "Casa vacanze a Rovigno, Istria per 12 persone: 6 camere, 3 cucine, 5 terrazze, giardino e parcheggio privato. Spiaggia a 1,7 km. Prenotate dal proprietario.", "loc.load": "Mostra Google Maps", "priv.form": "Usiamo i vostri dati solo per rispondere alla richiesta.", "priv.link": "Privacy"},
   };
   for (const l in X) if (window.I18N[l]) Object.assign(window.I18N[l], X[l]);
 })();

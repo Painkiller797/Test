@@ -1,3 +1,10 @@
+/* Fontovi su na našoj stranici: Google ne dobiva podatke posjetitelja. */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fonts/inter-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fonts/inter-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 400 900; font-display: swap; src: url(fonts/playfair-display-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 400 900; font-display: swap; src: url(fonts/playfair-display-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 400 900; font-display: swap; src: url(fonts/playfair-display-latin-wght-italic.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 400 900; font-display: swap; src: url(fonts/playfair-display-latin-ext-wght-italic.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
 :root {
   --bg: #fbf8f3;
   --bg-alt: #f3ece1;
@@ -681,3 +688,15 @@ button.rate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3p
 @media (max-width: 760px) { .route-modes { grid-template-columns: 1fr; gap: 8px; } }
 @media (max-width: 640px) { .route { --k: 1.9; } .route-car { width: 28px; height: 28px; margin: -14px 0 0 -14px; translate: 0 calc(var(--lift, 0) * 16px); } .route-car svg { width: 16px; height: 16px; } .route:not([data-way="walk"]) li[data-way="walk"] span { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .route-stage, .route-map *, .route li { transition: none !important; } }
+
+/* ---------- Location card (Google map loads on request) ---------- */
+.map-card { position: relative; height: 440px; background: url(images/karta-vila.webp) center / cover; color: #1f2a33; }
+.map-card b { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -37px 0 0 -15px; background: #d93025; border: 3px solid #fff; border-radius: 50% 50% 50% 0; rotate: -45deg; box-shadow: -3px 3px 8px rgba(0,0,0,.35); }
+.map-card > span { position: absolute; left: 50%; top: calc(50% + 14px); translate: -50% 0; width: max-content; padding: 8px 14px; border-radius: 12px; background: #fff; font-weight: 700; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.map-card small { display: block; font-weight: 500; color: #0b6f79; }
+.map-card em { position: absolute; right: 0; bottom: 0; padding: 2px 8px; background: rgba(255,255,255,.75); font: .65rem var(--sans); }
+.map-card .btn { position: absolute; left: 18px; top: 18px; }
+.map-card .btn svg { width: 17px; height: 17px; }
+.priv-link { color: var(--accent); text-underline-offset: 3px; }
+.site-footer .priv-link { color: inherit; }
+@media (max-width: 640px) { .map-card { height: 300px; } }

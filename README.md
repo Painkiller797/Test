@@ -31,3 +31,15 @@ Statična stranica bez build koraka: otvorite `index.html` ili objavite cijelu m
 ## Karta s putovima
 
 Bicikl, auto i pješački put crtaju se u `index.html` (`#route`). Pješački put je prema skici vlasnika, a nazivi i udaljenosti su u `content.js` (`route`, `walk`).
+
+## Google, jezici i privatnost
+
+- `index.html` je izvor i glavna (engleska) stranica; prikazuje se na jeziku posjetitelja. `hr.html`, `de.html` i `it.html` su izvedene, **ne uređujte ih ručno**.
+- Nakon promjene `index.html`, `siteUrl` ili `meta.*` tekstova pokrenite `node tools/stranice.mjs`. Kad je `siteUrl` upisan, nastaju i `sitemap.xml` i `robots.txt`.
+- `privatnost.html`: ime iznajmljivača upišite u `owner` (`content.js`). Ako dodate statistiku, obrazac koji sam šalje poruke ili novi vanjski servis, dopunite je.
+- Fontovi su u `fonts/`, a Google karta učitava se tek na klik, zato ne treba traka za kolačiće.
+- `_headers` i `404.html` su za Cloudflare Pages.
+
+## Wi-Fi kartica
+
+`tools/wifi-kartica.html` otvorite u pregledniku na računalu, upišite mrežu i lozinku te ispišite. Podaci ostaju na uređaju. **Ispunjenu karticu ne spremajte u ovaj repozitorij jer je javan.**

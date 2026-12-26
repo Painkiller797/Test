@@ -14,7 +14,8 @@
 
   /* ---------------- Language ---------------- */
   const langs = Object.keys(T);
-  let lang = store.get("lang") || (navigator.language || "hr").slice(0, 2);
+  // hr.html, de.html and it.html have a fixed language; the main page follows the visitor.
+  let lang = document.documentElement.dataset.lang || store.get("lang") || (navigator.language || "hr").slice(0, 2);
   if (!langs.includes(lang)) lang = "en";
   const t = k => T[lang][k] ?? T.en[k] ?? k;
   let firstRender = true, galCat = "all", galAll = false;
@@ -34,7 +35,8 @@
   };
 
   function render() {
-    document.documentElement.lang = lang;
+    document.documentElement.lang = lang; document.title = t("meta.title");
+    $$(".priv-link").forEach(a => { a.href = "privatnost.html#" + lang; });
     $$("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); if (el.matches(".letters")) { el.classList.remove("letters", "go", "in"); el.removeAttribute("aria-label"); } });
     $$(".lang button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
 
@@ -118,7 +120,14 @@
     firstRender = false;
   }
 
-  $$(".lang button").forEach(b => b.addEventListener("click", () => { lang = b.dataset.lang; store.set("lang", lang); render(); onScroll(); }));
+  $$(".lang button").forEach(b => b.addEventListener("click", () => { lang = b.dataset.lang; store.set("lang", lang); render(); onScroll();
+    const alt = $(`link[rel="alternate"][hreflang="${lang}"]`); // keep the address in step with the language
+    if (alt && new URL(alt.href).origin === location.origin) history.replaceState(null, "", new URL(alt.href).pathname + location.hash); }));
+  /* Google only hears about a visitor who asks for its map. */
+  $("#map-load").addEventListener("click", () => {
+    const box = $("#map-card"), f = document.createElement("iframe");
+    Object.assign(f, { src: box.dataset.src, title: "Villa Maria Nives – Google Maps", referrerPolicy: "no-referrer-when-downgrade" }); box.replaceWith(f);
+  });
 
   /* ---------------- Intro ---------------- */
   const root = document.documentElement, intro = $("#intro");
