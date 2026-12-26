@@ -607,3 +607,20 @@ h2.letters:not(.go)::after { clip-path: inset(0 100% 0 0); transition: none; }
   .gal-filter { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin: 24px -16px 0; padding: 0 16px 4px; scrollbar-width: none; }
   .gal-filter button { flex: none; }
 }
+
+/* ---------- Film ---------- */
+.film-frame { position: relative; max-width: 1180px; margin: 34px auto 0; aspect-ratio: 16 / 9; border-radius: 24px; overflow: hidden; background: #0d2a30; box-shadow: var(--shadow-lg); }
+.film-frame video { display: block; width: 100%; height: 100%; }
+.film-play { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; color: #fff; }
+.film-play img { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 1.2s var(--ease); }
+.film-play::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(10,30,40,.65)); }
+.film-play:hover img { scale: 1.04; }
+.film-btn { position: absolute; z-index: 1; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-2); color: #fff; box-shadow: 0 12px 34px rgba(10,30,40,.4); transition: scale .4s var(--ease); }
+.film-btn::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #fff; animation: film-ring 2.6s ease-out infinite; }
+.film-btn svg { width: 36px; height: 36px; fill: currentColor; translate: 3px 0; }
+.film-play:hover .film-btn { scale: 1.1; }
+.film-play:focus-visible { outline: 4px solid var(--accent); outline-offset: -4px; }
+.film-label { position: absolute; z-index: 1; left: 0; right: 0; bottom: 24px; text-align: center; font: 600 1rem var(--sans); }
+@keyframes film-ring { from { opacity: .8; transform: scale(1); } to { opacity: 0; transform: scale(1.6); } }
+@media (max-width: 640px) { .film-btn { width: 68px; height: 68px; margin: -34px; } .film-btn svg { width: 27px; height: 27px; } .film-label { bottom: 12px; font-size: .85rem; } }
+@media (prefers-reduced-motion: reduce) { .film-btn::before { animation: none; } .film-play img { transition: none; } }

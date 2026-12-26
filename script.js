@@ -140,7 +140,7 @@
         hp.innerHTML = `<video muted loop playsinline preload="auto" poster="${esc(S.heroPoster || S.heroSlides[0])}"></video>`;
         const v = $("video", hp); v.muted = true;
         v.addEventListener("error", () => { S.heroVideo = ""; heroReady = false; setupHero(); }, { once: true }); // no video: slideshow instead
-        v.src = S.heroVideo;
+        v.src = innerWidth < 760 && S.heroVideoSmall || S.heroVideo;
         new IntersectionObserver(([e]) => { if (!v.isConnected || !heroPlaying) return; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }).observe(hero);
       } else {
         hp.innerHTML = S.heroSlides.map((p, i) => `<div class="slide${i ? "" : " on"}" data-src="${esc(p)}"${i ? "" : ` style="background-image:url('${esc(p)}')"`}></div>`).join("");
@@ -183,6 +183,14 @@
       return `<li class="${i % 2 ? "down" : "up"}${i ? "" : " home"}" data-p="${p}" style="left:${x}%;top:${y}%"><b></b><span><strong>${esc(n.startsWith("route.") ? t(n) : pl[n] || n)}</strong>${d ? `<small>${esc(dist(d))}</small>` : ""}</span></li>`;
     }).join("");
   }
+  /* ---------------- Film: loads only when asked for ---------------- */
+  $("#film-play").addEventListener("click", () => {
+    const box = $("#film-frame"), v = document.createElement("video");
+    Object.assign(v, { controls: true, playsInline: true, poster: "images/film-poster.webp", src: S.film }); v.setAttribute("aria-label", t("film.title"));
+    box.replaceChildren(v); box.classList.add("playing"); v.focus({ preventScroll: true });
+    v.play().catch(() => {});
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting) v.pause(); }).observe(v); // no music from off-screen
+  });
   /* ---------------- House tour: sideways strip ---------------- */
   const tour = $("#tour"), tourView = $("#tour-view"), tourTrack = $("#tour-track");
   const TOUR_PACE = .65; // page scroll per pixel of sideways travel
@@ -633,6 +641,7 @@
     const hp = $("#hero-photo");
     G.fromTo(hp, { scale: 1.12 }, { scale: 1, duration: 2.6, ease: "power2.out" });
     // As the hero scrolls away: photo sinks slower than the page, the headline lifts and fades.
+    G.fromTo("#film-frame", { scale: .84, borderRadius: 60 }, { scale: 1, borderRadius: 24, ease: "none", scrollTrigger: { trigger: "#film-frame", start: "top 95%", end: "top 25%", scrub: .5 } });
     G.timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: .6, invalidateOnRefresh: true } })
       .to(hp, { yPercent: 18, ease: "none" }, 0)
       .to(layers, { y: (i, el) => hero.offsetHeight * el.dataset.depth, ease: "none" }, 0)

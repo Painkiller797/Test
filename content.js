@@ -68,7 +68,9 @@ window.SITE = {
   /* Fotografije koje se izmjenjuju na vrhu stranice (prva se učitava odmah). */
   heroSlides: ["images/00-iz-zraka.webp", "images/01-vila.webp", "images/06-terasa-pogled.webp", "images/02-vila-terasa.webp", "images/08-pogled-more.webp"],
   /* Video iz drona na vrhu stranice. Prazno "" = umjesto njega slideshow iz heroSlides. */
-  heroVideo: "video/dron.mp4", heroPoster: "images/dron-poster.webp",
+  heroVideo: "video/dron.mp4",
+  heroVideoSmall: "video/dron-mobitel.mp4", // lakša verzija za mobitele
+  film: "video/film.mp4", // film s glazbom; pokreće se klikom heroPoster: "images/dron-poster.webp",
 
   /* Obilazak kuće: fotografije koje klize u stranu, redom. Nazivi su iz "photos". */
   tour: ["36-dnevni-boravak", "41-blagovaonica", "40-kuhinja-drvo", "42-soba-zalazak", "44-soba-jedrilica", "45-kupaonica-tus", "39-balkon",
@@ -434,10 +436,14 @@ window.I18N = {
 /* Room tour + gallery filters */
 (() => {
   const X = {
-    hr: { "tour.kicker": "Obilazak kuće", "tour.title": "Prošećite kroz kuću", cats: { all: "Sve", out: "Vani i vrt", ter: "Terase i pogled", liv: "Boravak i kuhinje", bed: "Spavaće sobe", bath: "Kupaonice" } },
-    en: { "tour.kicker": "House tour", "tour.title": "Walk through the house", cats: { all: "All", out: "Outside and garden", ter: "Terraces and views", liv: "Living and kitchens", bed: "Bedrooms", bath: "Bathrooms" } },
-    de: { "tour.kicker": "Rundgang", "tour.title": "Ein Rundgang durchs Haus", cats: { all: "Alle", out: "Außen und Garten", ter: "Terrassen und Aussicht", liv: "Wohnen und Küchen", bed: "Schlafzimmer", bath: "Bäder" } },
-    it: { "tour.kicker": "Visita alla casa", "tour.title": "Passeggiate per la casa", cats: { all: "Tutte", out: "Esterni e giardino", ter: "Terrazze e vista", liv: "Soggiorno e cucine", bed: "Camere", bath: "Bagni" } },
+    hr: { "film.kicker": "Film", "film.title": "Od ulaznih vrata do pogleda na more", "film.play": "Pogledajte film · 25 s, s glazbom",
+      "tour.kicker": "Obilazak kuće", "tour.title": "Prošećite kroz kuću", cats: { all: "Sve", out: "Vani i vrt", ter: "Terase i pogled", liv: "Boravak i kuhinje", bed: "Spavaće sobe", bath: "Kupaonice" } },
+    en: { "film.kicker": "Film", "film.title": "From the garden gate to the sea view", "film.play": "Watch the film · 25 s, with music",
+      "tour.kicker": "House tour", "tour.title": "Walk through the house", cats: { all: "All", out: "Outside and garden", ter: "Terraces and views", liv: "Living and kitchens", bed: "Bedrooms", bath: "Bathrooms" } },
+    de: { "film.kicker": "Film", "film.title": "Vom Gartentor bis zum Meerblick", "film.play": "Film ansehen · 25 s, mit Musik",
+      "tour.kicker": "Rundgang", "tour.title": "Ein Rundgang durchs Haus", cats: { all: "Alle", out: "Außen und Garten", ter: "Terrassen und Aussicht", liv: "Wohnen und Küchen", bed: "Schlafzimmer", bath: "Bäder" } },
+    it: { "film.kicker": "Film", "film.title": "Dal cancello alla vista mare", "film.play": "Guarda il film · 25 s, con musica",
+      "tour.kicker": "Visita alla casa", "tour.title": "Passeggiate per la casa", cats: { all: "Tutte", out: "Esterni e giardino", ter: "Terrazze e vista", liv: "Soggiorno e cucine", bed: "Camere", bath: "Bagni" } },
   };
   for (const l in X) if (window.I18N[l]) Object.assign(window.I18N[l], X[l]);
 })();
