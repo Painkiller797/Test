@@ -24,5 +24,6 @@ Statična stranica bez build koraka: otvorite `index.html` ili objavite cijelu m
 
 - **Cijene:** `rates` u `content.js`. Svako razdoblje ima prvu noć (`from`), dan odlaska (`to`) i cijenu. Noći izvan razdoblja su zatvorene.
 - **Najkraći boravak:** `minNights` (7) i `shortNights` (5, na upit).
-- **Zauzetost** se svaka 3 sata povlači s Bookinga (`.github/workflows/zauzetost.yml`). Poveznice se nikad ne upisuju u kod jer je repozitorij javan, nego na GitHubu: *Settings → Secrets and variables → Actions → New repository secret*, ime `ICAL_URLS`. Ako ih ima više, svaka ide u svoj red.
+- **Zauzetost** se svaka 3 sata povlači s Bookinga (`.github/workflows/zauzetost.yml`). Poveznice se nikad ne upisuju u kod jer je repozitorij javan, nego na GitHubu: *Settings → Secrets and variables → Actions → New repository secret*, ime `ICAL_URLS`. Svaka poveznica ide u svoj red. **Potrebne su obje, Booking i Airbnb:** Bookingova ne sadrži Airbnb rezervacije.
 - Sprema se samo datum dolaska i odlaska, bez imena gostiju. Ako povlačenje ne uspije, ostaje zadnja poznata zauzetost.
+- Termini u `manual` (u `availability.json`) uvijek su zauzeti. Airbnb rezervacija 21.–31. 7. 2027. upisana je tamo dok se ne doda Airbnb poveznica, a tada je obrišite.

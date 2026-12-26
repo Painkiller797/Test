@@ -40,12 +40,14 @@ def main(path="availability.json"):
         except Exception as e:  # keep the link out of the public log
             print(f"Calendar {i} could not be read ({type(e).__name__}); availability left as it was."); return 1
     today = dt.date.today()
-    booked = merge(found, today)
     with open(path) as f:
-        if json.load(f).get("booked") == booked:
-            print("No change."); return 0
+        old = json.load(f)
+    manual = old.get("manual", [])  # stays added by hand, kept whatever the calendars say
+    booked = merge(found + [tuple(map(dt.date.fromisoformat, r)) for r in manual], today)
+    if old.get("booked") == booked:
+        print("No change."); return 0
     with open(path, "w") as f:
-        json.dump({"updated": today.isoformat(), "booked": booked}, f); f.write("\n")
+        json.dump({"updated": today.isoformat(), "booked": booked, "manual": manual}, f); f.write("\n")
     print(f"Updated: {len(booked)} booked periods."); return 0
 
 if __name__ == "__main__":
