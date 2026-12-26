@@ -5,7 +5,7 @@ never printed. Only dates are kept: no guest names. On any error nothing is writ
 """
 import datetime as dt, json, os, re, sys, urllib.request
 
-def ranges(text):
+def ranges(text, today):
     if "BEGIN:VCALENDAR" not in text or "END:VCALENDAR" not in text:
         raise ValueError("not a complete calendar")
     text = re.sub(r"\r?\n[ \t]", "", text)  # unfold long lines
@@ -17,7 +17,12 @@ def ranges(text):
             raise ValueError("event without a start date")
         start = dt.date(*map(int, a.groups()))
         end = dt.date(*map(int, b.groups())) if b else start
-        yield start, max(end, start + dt.timedelta(1))
+        end = max(end, start + dt.timedelta(1))
+        # Airbnb also blocks "today" and the last day of its one-year window: not real stays.
+        away = (start - today).days
+        if "(Not available)" in ev and (end - start).days == 1 and (away <= 1 or away >= 364):
+            continue
+        yield start, end
 
 def merge(rs, today):
     out = []
@@ -32,14 +37,13 @@ def main(path="availability.json"):
     urls = os.environ.get("ICAL_URLS", "").split()
     if not urls:
         print("ICAL_URLS is not set; nothing to do."); return 0
-    found = []
+    found, today = [], dt.date.today()
     for i, u in enumerate(urls, 1):
         try:
             with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "calendar-sync"}), timeout=30) as r:
-                found += ranges(r.read().decode("utf-8", "replace"))
+                found += ranges(r.read().decode("utf-8", "replace"), today)
         except Exception as e:  # keep the link out of the public log
             print(f"Calendar {i} could not be read ({type(e).__name__}); availability left as it was."); return 1
-    today = dt.date.today()
     with open(path) as f:
         old = json.load(f)
     manual = old.get("manual", [])  # stays added by hand, kept whatever the calendars say

@@ -368,7 +368,7 @@ window.I18N = {
 (() => {
   const X = {
     hr: {
-      "rates.week": "7 noći", "rates.pick": "Odaberi termin", "rates.min": "Cijena je za cijelu kuću, do 12 gostiju. Najkraći boravak je {n} noći, a od {s} noći na upit.", "cal.closed": "Zatvoreno", "cal.short": "Najkraći boravak je {n} noći, a od {s} noći na upit. Odaberite kasniji odlazak.", "cal.ask": "Boravak kraći od {n} noći potvrđujemo ovisno o dostupnosti.", "cal.isClosed": "Kuća je tada zatvorena. Odaberite drugi datum.",
+      "rates.week": "7 noći", "rates.pick": "Odaberi termin", "rates.min": "Cijena je za cijelu kuću, do 12 gostiju. Čišćenje i boravišna pristojba su uključeni. Najkraći boravak je {n} noći, a od {s} noći na upit.", "cal.closed": "Zatvoreno", "cal.short": "Najkraći boravak je {n} noći, a od {s} noći na upit. Odaberite kasniji odlazak.", "cal.ask": "Boravak kraći od {n} noći potvrđujemo ovisno o dostupnosti.", "cal.isClosed": "Kuća je tada zatvorena. Odaberite drugi datum.",
       "cal.title": "Dostupnost", "cal.free": "Slobodno", "cal.booked": "Zauzeto", "cal.sel": "Vaš odabir", "cal.updated": "Ažurirano",
       "cal.hint": "Kliknite dan dolaska, pa dan odlaska.", "cal.pickDep": "Sada kliknite dan odlaska.",
       "cal.noArrival": "Ta je noć zauzeta. Odaberite drugi dan dolaska.",
@@ -385,7 +385,7 @@ window.I18N = {
       "own.na": "Odavde se ne može spremati (npr. kad je stranica javno podijeljena). Recite Claudeu koje datume treba označiti.",
     },
     en: {
-      "rates.week": "7 nights", "rates.pick": "Choose dates", "rates.min": "Prices are for the whole house, up to 12 guests. Minimum stay {n} nights; from {s} nights on request.", "cal.closed": "Closed", "cal.short": "The minimum stay is {n} nights, or from {s} nights on request. Please choose a later departure.", "cal.ask": "Stays shorter than {n} nights are confirmed depending on availability.", "cal.isClosed": "The house is closed then. Please choose another date.",
+      "rates.week": "7 nights", "rates.pick": "Choose dates", "rates.min": "Prices are for the whole house, up to 12 guests. Cleaning and tourist tax are included. Minimum stay {n} nights; from {s} nights on request.", "cal.closed": "Closed", "cal.short": "The minimum stay is {n} nights, or from {s} nights on request. Please choose a later departure.", "cal.ask": "Stays shorter than {n} nights are confirmed depending on availability.", "cal.isClosed": "The house is closed then. Please choose another date.",
       "cal.title": "Availability", "cal.free": "Available", "cal.booked": "Booked", "cal.sel": "Your dates", "cal.updated": "Updated",
       "cal.hint": "Tap your arrival day, then your departure day.", "cal.pickDep": "Now tap your departure day.",
       "cal.noArrival": "That night is booked. Please choose another arrival day.",
@@ -402,7 +402,7 @@ window.I18N = {
       "own.na": "Saving isn't possible from here (for example when the page is shared publicly). Tell Claude which dates to mark.",
     },
     de: {
-      "rates.week": "7 Nächte", "rates.pick": "Termin wählen", "rates.min": "Preis für das ganze Haus, bis zu 12 Gäste. Mindestaufenthalt {n} Nächte, ab {s} Nächten auf Anfrage.", "cal.closed": "Geschlossen", "cal.short": "Der Mindestaufenthalt beträgt {n} Nächte, ab {s} Nächten auf Anfrage. Bitte wählen Sie eine spätere Abreise.", "cal.ask": "Aufenthalte unter {n} Nächten bestätigen wir je nach Verfügbarkeit.", "cal.isClosed": "Das Haus ist dann geschlossen. Bitte wählen Sie ein anderes Datum.",
+      "rates.week": "7 Nächte", "rates.pick": "Termin wählen", "rates.min": "Preis für das ganze Haus, bis zu 12 Gäste. Endreinigung und Kurtaxe sind inbegriffen. Mindestaufenthalt {n} Nächte, ab {s} Nächten auf Anfrage.", "cal.closed": "Geschlossen", "cal.short": "Der Mindestaufenthalt beträgt {n} Nächte, ab {s} Nächten auf Anfrage. Bitte wählen Sie eine spätere Abreise.", "cal.ask": "Aufenthalte unter {n} Nächten bestätigen wir je nach Verfügbarkeit.", "cal.isClosed": "Das Haus ist dann geschlossen. Bitte wählen Sie ein anderes Datum.",
       "cal.title": "Verfügbarkeit", "cal.free": "Frei", "cal.booked": "Belegt", "cal.sel": "Ihre Auswahl", "cal.updated": "Aktualisiert",
       "cal.hint": "Tippen Sie auf den Anreisetag, dann auf den Abreisetag.", "cal.pickDep": "Tippen Sie jetzt auf den Abreisetag.",
       "cal.noArrival": "Diese Nacht ist belegt. Bitte wählen Sie einen anderen Anreisetag.",
@@ -413,7 +413,7 @@ window.I18N = {
       "send.copy": "Nachricht kopieren", "send.copied": "Kopiert", "send.or": "Oder selbst senden an", "send.text": "Text der Anfrage",
     },
     it: {
-      "rates.week": "7 notti", "rates.pick": "Scegli le date", "rates.min": "Prezzo per l'intera casa, fino a 12 ospiti. Soggiorno minimo {n} notti, da {s} notti su richiesta.", "cal.closed": "Chiuso", "cal.short": "Il soggiorno minimo è di {n} notti, da {s} notti su richiesta. Scegliete una partenza successiva.", "cal.ask": "I soggiorni inferiori a {n} notti sono confermati in base alla disponibilità.", "cal.isClosed": "In quel periodo la casa è chiusa. Scegliete un'altra data.",
+      "rates.week": "7 notti", "rates.pick": "Scegli le date", "rates.min": "Prezzo per l'intera casa, fino a 12 ospiti. Pulizie e tassa di soggiorno sono incluse. Soggiorno minimo {n} notti, da {s} notti su richiesta.", "cal.closed": "Chiuso", "cal.short": "Il soggiorno minimo è di {n} notti, da {s} notti su richiesta. Scegliete una partenza successiva.", "cal.ask": "I soggiorni inferiori a {n} notti sono confermati in base alla disponibilità.", "cal.isClosed": "In quel periodo la casa è chiusa. Scegliete un'altra data.",
       "cal.title": "Disponibilità", "cal.free": "Libero", "cal.booked": "Occupato", "cal.sel": "Le vostre date", "cal.updated": "Aggiornato",
       "cal.hint": "Toccate il giorno di arrivo, poi quello di partenza.", "cal.pickDep": "Ora toccate il giorno di partenza.",
       "cal.noArrival": "Quella notte è occupata. Scegliete un altro giorno di arrivo.",
