@@ -1,0 +1,440 @@
+(() => {
+  const S = window.SITE, T = window.I18N;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // GSAP is a progressive enhancement: without it (or with reduced motion) everything stays visible and static.
+  const G = window.gsap && window.ScrollTrigger ? window.gsap : null;
+  if (G) { G.registerPlugin(ScrollTrigger); document.documentElement.classList.add("gsap"); }
+  const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+                  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+  const icons = () => window.lucide && lucide.createIcons();
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  /* ---------------- Language ---------------- */
+  const langs = Object.keys(T);
+  let lang = store.get("lang") || (navigator.language || "hr").slice(0, 2);
+  if (!langs.includes(lang)) lang = "en";
+  const t = k => T[lang][k] ?? T.en[k] ?? k;
+  let firstRender = true;
+
+  const PH = {
+    exterior: ["home", "#2a8a96", "#0b4f58"], pool: ["sun", "#f2a07b", "#e07a5f"], living: ["sofa", "#c9a27e", "#8b6a4f"],
+    kitchen: ["chef-hat", "#8fb996", "#4f7d5a"], bedroom: ["bed-double", "#b6a6d6", "#6f5c9c"], terrace: ["armchair", "#f7c59f", "#d58c55"],
+    bathroom: ["bath", "#9cc7d6", "#4f8ea6"], rovinj: ["church", "#e9806e", "#6b3b4a"],
+  };
+  const media = () => S.photos.length
+    ? S.photos.map(p => ({ src: p.src, thumb: p.src.replace(/^images\//, "images/thumb/"), cap:(p.caption && (p.caption[lang] || p.caption.en)) || "" }))
+    : S.placeholders.map(k => ({ ph: k, cap: t("ph")[k] || k }));
+  const phArt = (k, label) => {
+    const [ic, a, b] = PH[k] || ["image", "#7ec8d8", "#2f8fa3"];
+    return `<div class="ph-art" style="background:linear-gradient(135deg,${a},${b})"><div class="ph-inner"><i data-lucide="${ic}"></i><span>${esc(label)}</span></div></div>`;
+  };
+
+  function render() {
+    document.documentElement.lang = lang;
+    $$("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+    $$(".lang button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+
+    // Hero title word-split animation
+    const h1 = $(".hero h1.split");
+    h1.innerHTML = t("hero.title").split(" ").map((w, i) => `<span class="w"><span style="--i:${i}">${esc(w)}</span></span>`).join(" ");
+
+    $("#rooms").innerHTML = t("rooms").map(([ic, a, b]) => `<li><i data-lucide="${ic}"></i><div><strong>${esc(a)}</strong><span>${esc(b)}</span></div></li>`).join("");
+
+    const am = t("amen");
+    $("#amenities-grid").innerHTML = S.amenities.map(([ic, k], i) =>
+      `<div class="amen" data-reveal="up" style="--d:${(i % 4) * .08}s"><span class="ic"><i data-lucide="${ic}"></i></span><span>${esc(am[k] || k)}</span></div>`).join("");
+    $("#amen-groups").innerHTML = t("amenGroups").map(([title, items], i) =>
+      `<div class="amen-group"><h3><i data-lucide="${S.amenityGroupIcons[i] || "check"}"></i>${esc(title)}</h3><ul>${items.map(x => `<li><i data-lucide="check"></i>${esc(x)}</li>`).join("")}</ul></div>`).join("");
+    $("#amen-toggle span").textContent = t($("#amen-all").classList.contains("open") ? "amen.less" : "amen.all");
+
+    const m = media();
+    $("#gallery-grid").innerHTML = m.map((x, i) =>
+      `<button class="tile" data-reveal="zoom" style="--d:${(i % 4) * .08}s" data-i="${i}" aria-label="${esc(x.cap)}">
+        ${x.src ? `<img class="img" src="${esc(x.thumb)}" alt="" loading="lazy" decoding="async" width="900" height="601">` : phArt(x.ph, x.cap)}
+        <span class="zoom"><i data-lucide="maximize-2"></i></span><span class="cap">${esc(x.cap)}</span></button>`).join("");
+    layoutGallery();
+    $$("[data-photo]").forEach(el => {
+      const x = m[+el.dataset.photo] || m[0];
+      el.innerHTML = x.src ? "" : phArt(x.ph, x.cap);
+      el.style.backgroundImage = x.src ? `url('${x.thumb}')` : "";
+    });
+    if (S.photos[0]) { const hp = $("#hero-photo"); hp.style.backgroundImage = `url('${S.photos[0].src}')`; requestAnimationFrame(() => hp.classList.add("on")); }
+
+    $("#rates-grid").innerHTML = !S.rates.length
+      ? `<div class="rate rate-onreq" data-reveal="up"><i data-lucide="calendar-search"></i><div><h3>${esc(t("rates.onreq"))}</h3><p class="muted">${esc(t("rates.onreqText"))}</p></div><a href="#book" class="btn btn-small">${esc(t("rates.ask"))}</a></div>`
+      : S.rates.map((r, i) =>
+      `<div class="rate${r.featured ? " featured" : ""}" data-reveal="up" style="--d:${i * .12}s">
+        ${r.featured ? `<span class="tag">★</span>` : ""}<h3>${esc(t("rates." + r.key))}</h3>
+        <p class="price">${S.currency}${r.price}<small> ${esc(t("rates.night"))}</small></p><p class="muted small">${esc(r.months[lang] || r.months.en)}</p></div>`).join("");
+
+    const rl = t("rules");
+    $("#rules-grid").innerHTML = S.rules.map(([ic, k], i) => rl[k] ? `<div class="rule" data-reveal="up" style="--d:${(i % 4) * .08}s">
+      <span class="ic"><i data-lucide="${ic}"></i></span><div><h3>${esc(rl[k][0])}</h3><p>${esc(rl[k][1])}</p></div></div>` : "").join("");
+
+    const dg = t("distGroups"), pl = t("places");
+    $("#distances").innerHTML = S.distanceGroups.map((g, i) => `<div class="dist-group" data-reveal="up" style="--d:${i * .08}s">
+      <h3><i data-lucide="${g.icon}"></i>${esc(dg[g.key] || g.key)}</h3>
+      <ul>${g.items.map(([n, d]) => `<li><span>${esc(pl[n] || n)}</span><b>${esc(d)}</b></li>`).join("")}</ul></div>`).join("");
+
+    $("#track").innerHTML = S.reviews.map(r =>
+      `<div class="review"><div><p>${esc(r.text[lang] || r.text.en)}</p><div class="who"><span class="avatar">${esc(r.name[0])}</span><span><strong>${esc(r.name)}</strong><small>${r.flag || ""} ${esc((r.country && (r.country[lang] || r.country.en)) || "")}</small></span></div></div></div>`).join("");
+    $("#score-num").textContent = S.facts.rating.toLocaleString(lang, { minimumFractionDigits: 1 });
+    $("#rev-count").textContent = S.facts.reviews;
+
+    const fq = t("faq");
+    $("#faq-list").innerHTML = S.faq.map((k, i) => fq[k] ? `<div class="faq-item" data-reveal="up" style="--d:${i * .06}s">
+      <button class="faq-q" aria-expanded="false">${esc(fq[k][0])}<span class="pm"><i data-lucide="plus"></i></span></button>
+      <div class="faq-a"><div><p>${esc(fq[k][1])}</p></div></div></div>` : "").join("");
+
+    const gs = $("#guests-select"), cur = gs.value;
+    gs.innerHTML = Array.from({ length: S.facts.guests }, (_, i) => `<option${i + 1 == (cur || S.facts.guests) ? " selected" : ""}>${i + 1}</option>`).join("");
+
+    $("#booking-link").href = S.bookingUrl;
+    $("#maps-link").href = S.mapsUrl;
+    $("#footer-address").textContent = S.address;
+    const fe = $("#footer-email"); fe.href = "mailto:" + S.contactEmail; $("span", fe).textContent = S.contactEmail;
+    const fp = $("#footer-phone"); fp.href = "tel:" + S.phone.replace(/\s/g, ""); $("span", fp).textContent = S.phone;
+    $("#send-addr").textContent = S.contactEmail;
+    $("#send-phone").textContent = S.phone;
+    renderCal();
+
+    icons();
+    observeReveals(!firstRender);
+    setupCarousel();
+    updateEstimate();
+    firstRender = false;
+  }
+
+  $$(".lang button").forEach(b => b.addEventListener("click", () => { lang = b.dataset.lang; store.set("lang", lang); render(); }));
+
+  /* ---------------- Scroll reveal (GSAP ScrollTrigger.batch) ---------------- */
+  const FROM = { up: { y: 50 }, left: { x: -60 }, right: { x: 60 }, zoom: { scale: .9 } };
+  const CLIP_OPEN = "inset(0% 0% 0% 0% round 18px)";
+  let revealST = [];
+  function observeReveals() {
+    const els = $$("[data-reveal]:not(.in)");
+    els.forEach(el => el.classList.add("in"));
+    if (!G || reduce) return;
+    revealST.forEach(s => s.kill()); revealST = [];
+    // Only hide what is still below the fold, so the first frame is always complete.
+    const pending = els.filter(el => el.offsetParent !== null && el.getBoundingClientRect().top > innerHeight * .92);
+    if (!pending.length) return;
+    pending.forEach(el => {
+      el.classList.add("is-revealing");
+      const isTile = el.classList.contains("tile");
+      G.set(el, { opacity: 0, ...(isTile ? { y: 40, clipPath: "inset(28% 0% 0% 0% round 18px)" } : FROM[el.dataset.reveal] || FROM.up) });
+    });
+    revealST = ScrollTrigger.batch(pending, {
+      start: "top 90%", once: true,
+      onEnter: batch => G.to(batch, {
+        opacity: 1, x: 0, y: 0, scale: 1,
+        clipPath: (i, el) => el.classList.contains("tile") ? CLIP_OPEN : "none",
+        duration: .9, ease: "power3.out", stagger: .09, overwrite: true,
+        onComplete: () => batch.forEach(el => { el.classList.remove("is-revealing"); G.set(el, { clearProps: "opacity,transform,clipPath" }); }),
+      }),
+    });
+  }
+
+  /* ---------------- Counters ---------------- */
+  const cio = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; cio.unobserve(e.target);
+    const el = e.target, end = S.facts[el.dataset.count], dec = +el.dataset.decimals || 0, t0 = performance.now(), dur = reduce ? 0 : 1600;
+    const step = now => { const p = dur ? Math.min(1, (now - t0) / dur) : 1, v = end * (1 - Math.pow(1 - p, 3));
+      el.textContent = v.toLocaleString(lang, { minimumFractionDigits: dec, maximumFractionDigits: dec }); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }), { threshold: .5 });
+  $$("[data-count]").forEach(el => cio.observe(el));
+
+  /* ---------------- Header, progress, parallax, active nav, FAB ---------------- */
+  const header = $(".site-header"), bar = $(".progress"), fab = $(".fab"), layers = $$(".hero-art .layer"), hero = $("#hero");
+  const sections = $$("main section[id]"), links = $$("#nav a");
+  let ticking = false;
+  function onScroll() {
+    const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
+    header.classList.toggle("scrolled", y > 40);
+    if (!G) bar.style.transform = `scaleX(${h > 0 ? y / h : 0})`;
+    fab.classList.toggle("show", y > innerHeight * .8 && $("#book").getBoundingClientRect().top > innerHeight);
+    if (!G && !reduce && y < hero.offsetHeight) layers.forEach(l => l.style.transform = `translateY(${y * l.dataset.depth}px)`);
+    let cur = ""; sections.forEach(s => { if (s.getBoundingClientRect().top < innerHeight * .4) cur = s.id; });
+    links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + cur));
+    ticking = false;
+  }
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+
+  /* ---------------- Mobile nav ---------------- */
+  const nav = $("#nav"), toggle = $(".nav-toggle");
+  toggle.addEventListener("click", () => { const o = nav.classList.toggle("open"); toggle.setAttribute("aria-expanded", o); });
+  nav.addEventListener("click", e => { if (e.target.tagName === "A") { nav.classList.remove("open"); toggle.setAttribute("aria-expanded", false); } });
+
+  /* ---------------- Tilt on hover ---------------- */
+  if (!reduce && matchMedia("(hover: hover)").matches) {
+    $$(".tilt").forEach(el => {
+      el.addEventListener("mousemove", e => { const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        el.style.transform = `perspective(900px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) scale(1.02)`; });
+      el.addEventListener("mouseleave", () => el.style.transform = "");
+      el.style.transition = "transform .5s cubic-bezier(.22,1,.36,1)";
+    });
+  }
+
+  /* ---------------- Gallery lightbox ---------------- */
+  const lb = $("#lightbox"), lbImg = $("#lb-img"), lbCap = $("#lb-cap");
+  let idx = 0;
+  function show(i) {
+    const m = media(); idx = (i + m.length) % m.length; const x = m[idx];
+    lbImg.className = "lb-img" + (x.src ? "" : " is-ph");
+    lbImg.style.backgroundImage = x.src ? `url('${x.src}')` : "";
+    lbImg.innerHTML = x.src ? "" : phArt(x.ph, x.cap);
+    lbCap.textContent = `${x.cap} · ${idx + 1}/${m.length}`;
+    lbImg.style.animation = "none"; lbImg.offsetHeight; lbImg.style.animation = "";
+    icons();
+  }
+  const openLb = i => { show(i); lb.hidden = false; document.body.style.overflow = "hidden"; $(".lb-close").focus(); };
+  const closeLb = () => { lb.hidden = true; document.body.style.overflow = ""; };
+  $("#gallery-grid").addEventListener("click", e => { const tl = e.target.closest(".tile"); if (tl) openLb(+tl.dataset.i); });
+  $(".lb-close").addEventListener("click", closeLb);
+  $(".lb-prev").addEventListener("click", () => show(idx - 1));
+  $(".lb-next").addEventListener("click", () => show(idx + 1));
+  lb.addEventListener("click", e => { if (e.target === lb) closeLb(); });
+  addEventListener("keydown", e => { if (lb.hidden) return;
+    if (e.key === "Escape") closeLb(); if (e.key === "ArrowLeft") show(idx - 1); if (e.key === "ArrowRight") show(idx + 1); });
+  let sx = 0; lb.addEventListener("touchstart", e => sx = e.touches[0].clientX, { passive: true });
+  lb.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1)); });
+
+  /* ---------------- Reviews carousel ---------------- */
+  let page = 0, timer;
+  function perView() { return innerWidth <= 640 ? 1 : innerWidth <= 980 ? 2 : 3; }
+  function pages() { return Math.max(1, S.reviews.length - perView() + 1); }
+  function go(p) { page = (p + pages()) % pages(); $("#track").style.transform = `translateX(${-page * 100 / perView()}%)`;
+    $$("#dots button").forEach((d, i) => d.classList.toggle("on", i === page)); }
+  function setupCarousel() {
+    $("#dots").innerHTML = Array.from({ length: pages() }, (_, i) => `<button aria-label="${i + 1}"></button>`).join("");
+    $$("#dots button").forEach((d, i) => d.addEventListener("click", () => { go(i); restart(); }));
+    go(Math.min(page, pages() - 1)); restart();
+  }
+  function restart() { clearInterval(timer); if (!reduce) timer = setInterval(() => go(page + 1), 5500); }
+  const car = $("#carousel");
+  car.addEventListener("mouseenter", () => clearInterval(timer)); car.addEventListener("mouseleave", restart);
+  let cx = 0; car.addEventListener("touchstart", e => cx = e.touches[0].clientX, { passive: true });
+  car.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - cx; if (Math.abs(dx) > 50) { go(page + (dx < 0 ? 1 : -1)); restart(); } });
+  addEventListener("resize", () => setupCarousel());
+
+  /* ---------------- Gallery layout: fill last row, "show all" ---------------- */
+  const GAL_LIMIT = 12;
+  let galAll = false;
+  function layoutGallery() {
+    const grid = $("#gallery-grid"), tiles = $$(".tile", grid), n = tiles.length;
+    const cols = innerWidth <= 980 ? 2 : 4;
+    const visible = galAll || n <= GAL_LIMIT + 2 ? n : GAL_LIMIT;
+    tiles.forEach((tl, i) => { tl.classList.toggle("extra", i >= visible); tl.style.setProperty("--span", "1"); });
+    grid.classList.toggle("all", visible === n);
+    const r = (visible + 3) % cols;
+    if (r && visible > 1) tiles[visible - 1].style.setProperty("--span", String(cols - r + 1));
+    $("#gal-more-wrap").hidden = visible === n;
+    $("#gal-more span").textContent = `${t("gal.more")} (${n})`;
+  }
+  $("#gal-more").addEventListener("click", () => { galAll = true; layoutGallery(); observeReveals(true); });
+  addEventListener("resize", layoutGallery);
+
+  /* ---------------- All amenities toggle ---------------- */
+  $("#amen-toggle").addEventListener("click", () => {
+    const all = $("#amen-all"), open = all.classList.toggle("open");
+    $("#amen-toggle").setAttribute("aria-expanded", open);
+    $("#amen-toggle span").textContent = t(open ? "amen.less" : "amen.all");
+  });
+
+  /* ---------------- FAQ accordion ---------------- */
+  $("#faq-list").addEventListener("click", e => {
+    const q = e.target.closest(".faq-q"); if (!q) return;
+    const item = q.parentElement, open = !item.classList.contains("open");
+    $$(".faq-item.open").forEach(i => { i.classList.remove("open"); $(".faq-q", i).setAttribute("aria-expanded", false); });
+    item.classList.toggle("open", open); q.setAttribute("aria-expanded", open);
+  });
+
+  /* ---------------- Enquiry form + price estimate ---------------- */
+  const form = $("#enquiry"), note = $("#form-note"), est = $("#estimate");
+  const today = new Date().toISOString().split("T")[0];
+  form.arrival.min = today; form.departure.min = today;
+  const SEASON = { 0: "low", 1: "low", 2: "low", 3: "mid", 4: "mid", 5: "mid", 6: "high", 7: "high", 8: "mid", 9: "mid", 10: "low", 11: "low" };
+  function updateEstimate() {
+    const a = form.arrival.value, d = form.departure.value;
+    if (!S.rates.length || !a || !d || d <= a) { est.textContent = ""; return; }
+    let total = 0, n = 0;
+    for (let dt = new Date(a + "T12:00"); dt < new Date(d + "T12:00"); dt.setDate(dt.getDate() + 1)) {
+      const r = S.rates.find(x => x.key === SEASON[dt.getMonth()]); total += r ? r.price : 0; n++;
+    }
+    est.textContent = `${n} ${t("form.nights")} · ${t("form.est")}: ${S.currency}${total.toLocaleString(lang)}`;
+    est.classList.remove("pop"); est.offsetWidth; est.classList.add("pop");
+  }
+  const syncFromInputs = () => {
+    selA = form.arrival.value; selD = form.departure.value > selA ? form.departure.value : "";
+    if (selA && selD && !isFreeStay(selA, selD)) calHint(t("cal.taken"), true); else calHint();
+    renderCal();
+  };
+  form.arrival.addEventListener("change", () => { form.departure.min = form.arrival.value || today; updateEstimate(); syncFromInputs(); });
+  form.departure.addEventListener("change", () => { updateEstimate(); syncFromInputs(); });
+
+  /* Sending: mailto: links are unreliable inside an artifact, so the enquiry is handed to the
+     guest ready to send by WhatsApp (an https link that always opens), e-mail, or copy-paste. */
+  const fmtDate = s => new Date(s + "T12:00").toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form));
+    const fail = msg => { note.textContent = msg; note.className = "form-note full"; note.offsetWidth; note.classList.add("error"); $("#send").hidden = true; };
+    if (!d.name || !/^\S+@\S+\.\S+$/.test(d.email || "") || !d.arrival || !d.departure) return fail(t("form.err"));
+    if (d.departure <= d.arrival) return fail(t("form.err2"));
+    if (!isFreeStay(d.arrival, d.departure)) return fail(t("cal.taken"));
+    note.className = "form-note full"; note.textContent = "";
+    const lines = [
+      `Villa Maria Nives – ${t("send.subject")}`,
+      `${t("form.name")}: ${d.name}`, `${t("form.email")}: ${d.email}`,
+      `${t("form.arrival")}: ${fmtDate(d.arrival)}`, `${t("form.departure")}: ${fmtDate(d.departure)}`,
+      `${t("form.guests")}: ${d.guests}`,
+    ];
+    if (est.textContent) lines.push(est.textContent);
+    if (d.message) lines.push("", d.message);
+    const msg = lines.join("\n");
+    $("#send-text").value = msg;
+    $("#send-wa").href = `https://wa.me/${S.phone.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`;
+    $("#send-mail").href = `mailto:${S.contactEmail}?subject=${encodeURIComponent("Villa Maria Nives – " + d.arrival + " → " + d.departure)}&body=${encodeURIComponent(msg)}`;
+    const box = $("#send"); box.hidden = false;
+    box.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+  });
+  $("#send-copy").addEventListener("click", async () => {
+    const ta = $("#send-text"), label = $("#send-copy span");
+    try { await navigator.clipboard.writeText(ta.value); label.textContent = t("send.copied"); setTimeout(() => { label.textContent = t("send.copy"); }, 2000); }
+    catch { ta.focus(); ta.select(); }
+  });
+
+  /* ---------------- Availability calendar ----------------
+     availability.json holds booked stays as [arrival, departure) ranges; a "night" is the
+     date of the evening, so a departure day stays free for the next arrival. */
+  const iso = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+  const addDays = (s, n) => { const dt = new Date(s + "T12:00"); dt.setDate(dt.getDate() + n); return iso(dt); };
+  const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const todayIso = iso(new Date());
+  let booked = new Set(), avail = null, selA = "", selD = "", editing = false, draft = null;
+  const monthStart = dt => new Date(dt.getFullYear(), dt.getMonth(), 1);
+  const firstMonth = monthStart(new Date());
+  let calStart = firstMonth;
+  function nightsFrom(ranges) {
+    const s = new Set();
+    (Array.isArray(ranges) ? ranges : []).forEach(r => {
+      if (!Array.isArray(r) || !DAY_RE.test(r[0]) || !DAY_RE.test(r[1])) return;
+      for (let d = r[0], i = 0; d < r[1] && i < 400; d = addDays(d, 1), i++) s.add(d);
+    });
+    return s;
+  }
+  function rangesFrom(set) {
+    const out = [];
+    [...set].sort().forEach(d => { const last = out[out.length - 1]; if (last && last[1] === d) last[1] = addDays(d, 1); else out.push([d, addDays(d, 1)]); });
+    return out;
+  }
+  function isFreeStay(a, b) { for (let d = a, i = 0; d < b && i < 400; d = addDays(d, 1), i++) if (booked.has(d)) return false; return true; }
+  function calHint(msg, warn) { const h = $("#cal-hint"); h.textContent = msg || t(editing ? "own.hint" : "cal.hint"); h.classList.toggle("warn", !!warn); }
+
+  function renderCal() {
+    const nights = editing ? draft : booked, count = innerWidth <= 640 ? 1 : 2;
+    const wd = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(lang, { weekday: "short" })); // 1 Jan 2024 = Monday
+    let html = "";
+    for (let k = 0; k < count; k++) {
+      const m = new Date(calStart.getFullYear(), calStart.getMonth() + k, 1);
+      const days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+      html += `<div class="cal-month"><h4>${esc(m.toLocaleDateString(lang, { month: "long", year: "numeric" }))}</h4><div class="cal-grid">`
+        + wd.map(w => `<span class="cal-wd" aria-hidden="true">${esc(w)}</span>`).join("")
+        + "<span></span>".repeat((m.getDay() + 6) % 7);
+      for (let n = 1; n <= days; n++) {
+        const d = iso(new Date(m.getFullYear(), m.getMonth(), n)), past = d < todayIso, taken = nights.has(d);
+        const inSel = !editing && selA && (selD ? d >= selA && d <= selD : d === selA);
+        const edge = !editing && (d === selA || d === selD);
+        const cls = ["cal-day", taken && "taken", inSel && "sel", edge && "edge"].filter(Boolean).join(" ");
+        const label = `${fmtDate(d)} · ${t(taken ? "cal.booked" : "cal.free")}`;
+        html += `<button type="button" class="${cls}" data-d="${d}"${past ? " disabled" : ""} aria-label="${esc(label)}" aria-pressed="${editing ? taken : !!inSel}">${n}</button>`;
+      }
+      html += "</div></div>";
+    }
+    $("#cal-months").innerHTML = html;
+    $("#cal").classList.toggle("editing", editing);
+    $("#cal-prev").disabled = calStart <= firstMonth;
+    $("#cal-next").disabled = calStart >= new Date(firstMonth.getFullYear(), firstMonth.getMonth() + 18, 1);
+    $("#cal-prev").setAttribute("aria-label", t("cal.prev"));
+    $("#cal-next").setAttribute("aria-label", t("cal.next"));
+    $("#cal-updated").textContent = avail && DAY_RE.test(avail.updated || "") ? `${t("cal.updated")}: ${fmtDate(avail.updated)}` : "";
+    if (!$("#cal-hint").classList.contains("warn")) calHint();
+  }
+  $("#cal-prev").addEventListener("click", () => { calStart = new Date(calStart.getFullYear(), calStart.getMonth() - 1, 1); renderCal(); });
+  $("#cal-next").addEventListener("click", () => { calStart = new Date(calStart.getFullYear(), calStart.getMonth() + 1, 1); renderCal(); });
+  addEventListener("resize", () => renderCal());
+  $("#cal-months").addEventListener("click", e => {
+    const b = e.target.closest(".cal-day"); if (!b || b.disabled) return;
+    const d = b.dataset.d;
+    if (editing) { draft.has(d) ? draft.delete(d) : draft.add(d); renderCal(); return; }
+    if (!selA || selD || d <= selA) {
+      if (booked.has(d)) { selA = selD = ""; calHint(t("cal.noArrival"), true); }
+      else { selA = d; selD = ""; calHint(t("cal.pickDep")); }
+    } else if (!isFreeStay(selA, d)) {
+      selA = booked.has(d) ? "" : d; selD = ""; calHint(t("cal.taken"), true);
+    } else { selD = d; calHint(); }
+    form.arrival.value = selA; form.departure.value = selD; form.departure.min = selA || today;
+    updateEstimate(); renderCal();
+  });
+  fetch("availability.json", { cache: "no-store" })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => { if (j && Array.isArray(j.booked)) { avail = j; booked = nightsFrom(j.booked); renderCal(); } })
+    .catch(() => {});
+
+  /* Owner tools: only someone who can edit this artifact sees them. Saving publishes a new
+     availability.json next to the page; every visitor then sees the updated calendar. */
+  (async () => {
+    try {
+      const user = window.claude && window.claude.use ? await window.claude.use("user") : null;
+      if (!user || !(await user.canEdit())) return;
+      const art = await window.claude.use("artifact"); if (!art) return;
+      const ownEdit = $("#own-edit"), ownSave = $("#own-save"), ownCancel = $("#own-cancel"), ownMsg = $("#own-msg");
+      const setMode = on => { editing = on; ownEdit.hidden = on; ownSave.hidden = ownCancel.hidden = !on; renderCal(); };
+      $("#cal-owner").hidden = false;
+      ownEdit.addEventListener("click", () => { draft = new Set(booked); selA = selD = ""; ownMsg.textContent = ""; setMode(true); });
+      ownCancel.addEventListener("click", () => { draft = null; ownMsg.textContent = ""; setMode(false); });
+      ownSave.addEventListener("click", async () => {
+        ownSave.disabled = true;
+        const data = { updated: todayIso, booked: rangesFrom(draft) };
+        try {
+          await art.publish({ "availability.json": { content: JSON.stringify(data, null, 1), contentType: "application/json" } });
+          avail = data; booked = draft; draft = null; ownMsg.textContent = t("own.saved"); setMode(false);
+        } catch (err) {
+          const code = err && err.code;
+          if (code === "conflict") ownMsg.textContent = t("own.conflict");
+          else if (code === "rate_limited" || code === "upstream_error") ownMsg.textContent = t("own.err");
+          else { ownMsg.textContent = t("own.na"); draft = null; setMode(false); ownEdit.hidden = true; }
+        } finally { ownSave.disabled = false; }
+      });
+    } catch { /* not in a viewer that offers these capabilities: no owner tools */ }
+  })();
+
+  $("#year").textContent = new Date().getFullYear();
+  render();
+  onScroll();
+
+  /* ---------------- GSAP: hero scroll scene + progress bar ---------------- */
+  if (G) {
+    // Recalculate trigger positions when content changes height (gallery "show all", FAQ, amenities, language).
+    let rt; const refresh = () => { clearTimeout(rt); rt = setTimeout(() => ScrollTrigger.refresh(), 150); };
+    new ResizeObserver(refresh).observe($("main"));
+    if (document.fonts) document.fonts.ready.then(refresh);
+  }
+  if (G && !reduce) {
+    const hp = $("#hero-photo");
+    G.fromTo(hp, { scale: 1.12 }, { scale: 1, duration: 2.6, ease: "power2.out" });
+    // As the hero scrolls away: photo sinks slower than the page, the headline lifts and fades.
+    G.timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: .6, invalidateOnRefresh: true } })
+      .to(hp, { yPercent: 18, ease: "none" }, 0)
+      .to(layers, { y: (i, el) => hero.offsetHeight * el.dataset.depth, ease: "none" }, 0)
+      .to(".hero-inner", { y: -90, opacity: 0, ease: "none" }, 0)
+      .to(".scroll-cue", { opacity: 0, ease: "none", duration: .25 }, 0);
+    G.to(bar, { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: true } });
+  } else if (G) {
+    G.set(bar, { scaleX: 0 });
+    ScrollTrigger.create({ start: 0, end: "max", onUpdate: s => G.set(bar, { scaleX: s.progress }) });
+  }
+})();
