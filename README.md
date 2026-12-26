@@ -27,3 +27,7 @@ Statična stranica bez build koraka: otvorite `index.html` ili objavite cijelu m
 - **Zauzetost** se svaka 3 sata povlači s Bookinga (`.github/workflows/zauzetost.yml`). Poveznice se nikad ne upisuju u kod jer je repozitorij javan, nego na GitHubu: *Settings → Secrets and variables → Actions → New repository secret*, ime `ICAL_URLS`. Svaka poveznica ide u svoj red. **Potrebne su obje, Booking i Airbnb:** Bookingova ne sadrži Airbnb rezervacije.
 - Sprema se samo datum dolaska i odlaska, bez imena gostiju. Ako povlačenje ne uspije, ostaje zadnja poznata zauzetost.
 - Termini u `manual` (u `availability.json`) uvijek su zauzeti. Ondje je noć 31. 7. 2027., sama između dvije rezervacije.
+
+## Karta s putovima
+
+Bicikl, auto i pješački put crtaju se u `index.html` (`#route`). Pješački put je prema skici vlasnika, a nazivi i udaljenosti su u `content.js` (`route`, `walk`).

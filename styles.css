@@ -522,12 +522,7 @@ h2.letters:not(.go)::after { clip-path: inset(0 100% 0 0); transition: none; }
 .route-map svg:not(.lucide) .road-bg { stroke: #fff; stroke-width: 17; opacity: .75; }
 .route-map svg:not(.lucide) .road { stroke: #c9543a; }
 .route-map svg:not(.lucide) .by-car { stroke: #0b6f79; stroke-width: 9; stroke-dasharray: 1 19; }
-.route-credit { position: absolute; right: 0; bottom: 0; padding: 2px 8px; background: rgba(255,255,255,.75); font-size: .7rem; }
-.route .route-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 16px 0 0; padding: 0; font-size: .95rem; }
-.route .route-legend li { position: static; width: auto; height: auto; display: flex; align-items: center; gap: 10px; }
-.route .route-legend li span { position: static; width: auto; max-width: none; translate: none; padding: 0; background: none; box-shadow: none; opacity: 1; transform: none; text-align: left; font-size: inherit; color: inherit; }
-.route-legend i { flex: none; width: 30px; height: 0; border-top: 5px solid #c9543a; border-radius: 3px; }
-.route-legend .key-car { border-top: 5px dotted #0b6f79; border-radius: 0; }
+.route-credit { position: absolute; left: 0; bottom: 0; padding: 2px 8px; background: rgba(255,255,255,.75); font-size: .7rem; }
 .route ol { list-style: none; margin: 0; padding: 0; }
 .route li { position: absolute; width: 0; height: 0; }
 .route li b { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 4px solid #c9543a; transform: scale(0); transition: transform .5s cubic-bezier(.34, 1.7, .5, 1); }
@@ -537,7 +532,6 @@ h2.letters:not(.go)::after { clip-path: inset(0 100% 0 0); transition: none; }
 .route li.home span { top: auto; bottom: 28px; background: #0b6f79; color: #fff; }
 .route li.on b { transform: none; }
 .route li.on span { opacity: 1; transform: none; }
-.route ol li:last-child span { left: 26px; top: 0; bottom: auto; translate: 0 -50%; }
 .route-car { position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; display: grid; place-items: center; background: #c9543a; color: #fff; box-shadow: 0 6px 16px rgba(31,42,51,.35); }
 
 /* ---------- Cursor ring + magnetic buttons ---------- */
@@ -562,7 +556,7 @@ h2.letters:not(.go)::after { clip-path: inset(0 100% 0 0); transition: none; }
   .story-text { left: 20px; right: 56px; }
   .story-bars { right: 18px; }
   .story-bars span { height: 38px; }
-  .route-map svg:not(.lucide) path { stroke-width: 20; } .route-map svg:not(.lucide) .road-bg { stroke-width: 32; } .route-map svg:not(.lucide) .by-car { stroke-width: 18; stroke-dasharray: 1 36; }
+  
   .route-credit { font-size: .55rem; }
   .route li span { font-size: .74rem; padding: 5px 7px; max-width: 86px; }
 }
@@ -648,3 +642,42 @@ button.rate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3p
 .btn:hover::before { transform: none; background-position: 0 0; }
 .rate, .rule, .amen, .rooms li { position: relative; }
 :is(.btn, .rate, .rule, .amen, .rooms li):hover::after { content: ""; position: absolute; inset: 0 0 -10px; z-index: -1; }
+
+/* ---------- Three routes on one map ---------- */
+.route { --z: 1; --k: 1; }
+.route[data-way="walk"] { --z: 3.5176; }
+.route-stage { position: absolute; inset: 0; transform-origin: 0 0; transition: transform 1.1s var(--ease); }
+/* the walk fills the map: x 1420-2017, y 1000-1397 of the 2100 x 1397 drawing */
+.route[data-way="walk"] .route-stage { transform: scale(var(--z)) translate(-67.619%, -71.582%); }
+.route-map .route-detail { position: absolute; left: 67.619%; top: 71.582%; width: 28.4286%; height: 28.418%; opacity: 0; transition: opacity .6s .5s; }
+.route[data-way="walk"] .route-detail { opacity: 1; }
+.route-map svg:not(.lucide) path { stroke-width: calc(11px * var(--k) / var(--z)); transition: stroke-width 1.1s var(--ease); }
+.route-map svg:not(.lucide) .road-bg { stroke-width: calc(17px * var(--k) / var(--z)); }
+.route-map svg:not(.lucide) .by-car { stroke-width: calc(10px * var(--k) / var(--z)); stroke-dasharray: 1 calc(19 * var(--k)); }
+.route-map svg:not(.lucide) mask path { stroke: #fff; stroke-width: 44px; stroke-linecap: butt; transition: none; }
+.route-map svg:not(.lucide) .by-foot { stroke: #6a3d9a; }
+.route-map svg:not(.lucide) .to-camp { stroke: #6a3d9a; stroke-width: calc(8px * var(--k) / var(--z)); stroke-dasharray: 4 5; opacity: 0; transition: opacity .6s 1s; }
+.route[data-way="walk"] .to-camp { opacity: .85 !important; }
+.r-bike, .r-car, .r-walk { transition: opacity .5s; }
+.route[data-way="bike"] :is(.r-car, .r-walk), .route[data-way="car"] :is(.r-bike, .r-walk), .route[data-way="walk"] :is(.r-bike, .r-car) { opacity: 0; }
+.route-car { scale: calc(1 / var(--z)); z-index: 2; transition: scale 1.1s var(--ease), opacity .5s; }
+.route-car.r-car { background: #0b6f79; } .route-car.r-walk { background: #6a3d9a; }
+.route-car svg { width: 21px; height: 21px; }
+.route li { scale: calc(1 / var(--z)); transition: scale 1.1s var(--ease), opacity .4s; }
+.route[data-way="car"] li[data-way="bike"]:not(.town), .route[data-way="car"] li[data-way="walk"], .route[data-way="bike"] li[data-way="walk"], .route[data-way="walk"] li[data-way="bike"], .route:not([data-way="walk"]) li.camp { opacity: 0; }
+.route li[data-way="walk"] b { border-color: #6a3d9a; }
+.route ol li.town span { left: 26px; top: 0; bottom: auto; translate: 0 -50%; }
+.route ol li.left span { left: auto; right: 24px; top: 0; bottom: auto; translate: 0 -50%; }
+.route li.home b { border-color: #0b6f79; }
+.route[data-way="walk"] ol li.home span { left: 28px; top: 0; bottom: auto; translate: 0 -50%; }
+.route-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.route-modes button { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 16px; border: 1.5px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text); font: 600 .95rem/1.3 var(--sans); text-align: left; cursor: pointer; transition: border-color .3s, background .3s, color .3s; }
+.route-modes svg { flex: none; width: 24px; height: 24px; color: var(--c); transition: color .3s; }
+.route-modes [data-mode="bike"] { --c: #c9543a; } .route-modes [data-mode="car"] { --c: #0b6f79; } .route-modes [data-mode="walk"] { --c: #6a3d9a; }
+.route-modes button:hover { border-color: var(--c); }
+.route-modes [aria-pressed="true"] { background: var(--c); border-color: var(--c); color: #fff; } .route-modes [aria-pressed="true"] svg { color: #fff; }
+.route-modes button:focus-visible { outline: 3px solid var(--c); outline-offset: 3px; }
+.route-hint { margin: 12px 0 0; min-height: 1.5em; }
+@media (max-width: 760px) { .route-modes { grid-template-columns: 1fr; gap: 8px; } }
+@media (max-width: 640px) { .route { --k: 1.9; } .route-car { width: 28px; height: 28px; margin: -14px 0 0 -14px; translate: 0 calc(var(--lift, 0) * 16px); } .route-car svg { width: 16px; height: 16px; } .route:not([data-way="walk"]) li[data-way="walk"] span { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .route-stage, .route-map *, .route li { transition: none !important; } }

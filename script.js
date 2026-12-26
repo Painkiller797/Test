@@ -174,15 +174,44 @@
 
   /* ---------------- Story + route: driven by scroll position ---------------- */
   let storyStep = 0;
-  const story = $("#story"), route = $("#route"), road = $("#route-road"), roadLen = road.getTotalLength();
-  const roadAt = p => { const q = road.getPointAtLength(roadLen * p); return [q.x / 21, q.y / 13.97]; }; // % of the map box
-  road.style.strokeDasharray = roadLen;
+  const story = $("#story"), route = $("#route"), stage = $(".route-stage", route);
+  /* Three ways out of the villa. Scrolling draws them all; a button below the map shows one, and the walk zooms in. */
+  const WAYS = Object.fromEntries([["bike", "#route-road", 5200], ["car", "#route-by-car", 3600], ["walk", "#route-by-foot", 4200]].map(([k, sel, ms]) => {
+    const path = $(sel), len = path.getTotalLength(); path.style.strokeDasharray = len; return [k, { path, len, ms, mark: $("#mk-" + k) }]; }));
+  const wayAt = (k, p) => { const q = WAYS[k].path.getPointAtLength(WAYS[k].len * p); return [q.x / 21, q.y / 13.97]; }; // % of the map box
+  let way = "", wayAnim = 0;
+  function drawWay(k, p) {
+    const w = WAYS[k], [x, y] = wayAt(k, p);
+    w.path.style.strokeDashoffset = w.len * (1 - p);
+    w.mark.style.left = x + "%"; w.mark.style.top = y + "%";
+    if (k === "car") w.mark.style.setProperty("--lift", way ? 0 : Math.max(0, (p - .85) / .15)); // phones: both end in town, so park below the bike
+    $$(`#route-stops li[data-way="${k}"]`).forEach(li => li.classList.toggle("on", p >= +li.dataset.p - .01));
+  }
+  function showWay(k) {
+    way = k; cancelAnimationFrame(wayAnim); route.dataset.way = k;
+    $$(".route-modes button", route).forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === k));
+    $("#route-hint").textContent = t(k === "walk" ? "route.walkHint" : k ? "route.km" : "route.tap");
+    if (k === "walk") { const d = $("#route-detail"); if (!d.src) d.src = d.dataset.src; }
+    Object.keys(WAYS).forEach(x => drawWay(x, x === k && !reduce ? 0 : 1));
+    if (!k || reduce) return;
+    const t0 = performance.now() + (k === "walk" ? 700 : 150);
+    const step = now => { const p = Math.min(1, Math.max(0, (now - t0) / WAYS[k].ms)); drawWay(k, p < .5 ? 2 * p * p : 1 - 2 * (1 - p) ** 2); if (p < 1) wayAnim = requestAnimationFrame(step); };
+    wayAnim = requestAnimationFrame(step);
+  }
+  $(".route-modes", route).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    showWay(way === b.dataset.mode ? "" : b.dataset.mode);
+    const m = $(".route-map", route).getBoundingClientRect(); // phones: bring the map back into view
+    if (way && (m.top < 60 || m.top > innerHeight * .5)) { if (lenis) lenis.scrollTo(route, { offset: -90 }); else scrollBy({ top: m.top - 90, behavior: reduce ? "auto" : "smooth" }); } });
   function renderRoute() {
-    const pl = t("places");
-    $("#route-stops").innerHTML = [[t("route.villa"), "", 0], ...S.route].map(([n, d, p], i) => {
-      const [x, y] = roadAt(p);
-      return `<li class="${i % 2 ? "down" : "up"}${i ? "" : " home"}" data-p="${p}" style="left:${x}%;top:${y}%"><b></b><span><strong>${esc(n.startsWith("route.") ? t(n) : pl[n] || n)}</strong>${d ? `<small>${esc(dist(d))}</small>` : ""}</span></li>`;
-    }).join("");
+    const pl = t("places"), camp = $(".to-camp", route), end = camp.getPointAtLength(camp.getTotalLength());
+    const label = n => esc(n.startsWith("route.") ? t(n) : pl[n] || n);
+    const li = (k, cls, [x, y], n, d, p) => `<li class="${cls}" data-way="${k}" data-p="${p}" style="left:${x}%;top:${y}%"><b></b><span><strong>${label(n)}</strong>${d ? `<small>${esc(dist(d))}</small>` : ""}</span></li>`;
+    $("#route-stops").innerHTML = S.route.map(([n, d, p], i) => li("bike", (i % 2 ? "up" : "down") + (p === 1 ? " town" : ""), wayAt("bike", p), n, d, p)).join("")
+      + li("walk", "left", wayAt("walk", 1), ...S.walk.beach, 1) + li("walk", "left camp", [end.x / 21, end.y / 13.97], S.walk.camp, "", .5)
+      + li("home", "up home on", wayAt("bike", 0), "route.villa", "", 0);
+    $(".route-modes", route).setAttribute("aria-label", t("route.modes"));
+    $("#route-hint").textContent = t(way === "walk" ? "route.walkHint" : way ? "route.km" : "route.tap");
+    Object.keys(WAYS).forEach(k => { if (way) drawWay(k, 1); });
   }
   /* ---------------- Film: loads only when asked for ---------------- */
   $("#film-play").addEventListener("click", () => {
@@ -243,12 +272,10 @@
         $$(".story-step").forEach((x, i) => { x.classList.toggle("on", i === step); x.classList.toggle("past", i < step); });
       }
     }
+    if (way) return; // a chosen route plays by itself
     const m = route.getBoundingClientRect();
     const q = reduce ? 1 : Math.min(1, Math.max(0, (innerHeight * .82 - m.top) / (innerHeight * .55)));
-    const [x, y] = roadAt(q);
-    road.style.strokeDashoffset = roadLen * (1 - q);
-    const car = $("#route-car"); car.style.left = x + "%"; car.style.top = y + "%";
-    $$("#route-stops li").forEach(li => li.classList.toggle("on", q >= +li.dataset.p - .01));
+    drawWay("bike", q); drawWay("car", Math.min(1, q * 1.25)); drawWay("walk", Math.min(1, q * 1.5));
   }
 
   /* ---------------- Scroll reveal (GSAP ScrollTrigger.batch) ---------------- */
