@@ -13,25 +13,69 @@ window.SITE = {
 
   facts: { guests: 12, bedrooms: 6, bathrooms: 4, size: 230, rating: 9.2, reviews: 11 },
 
+  /* cat: out = vani, ter = terase i pogledi, liv = boravak i kuhinje, bed = spavaće sobe, bath = kupaonice */
   photos: [
-    { src: "images/01-vila.webp",         caption: { hr: "Vila i dvorište",            en: "The villa and courtyard",      de: "Villa und Innenhof",              it: "La villa e il cortile" } },
-    { src: "images/06-terasa-pogled.webp", caption: { hr: "Pogled s terase",            en: "View from the terrace",        de: "Blick von der Terrasse",          it: "Vista dalla terrazza" } },
-    { src: "images/02-vila-terasa.webp",  caption: { hr: "Natkrivene terase i vrt",    en: "Covered terraces and garden",  de: "Überdachte Terrassen und Garten", it: "Terrazze coperte e giardino" } },
-    { src: "images/07-terasa.webp",        caption: { hr: "Natkrivena terasa za objedovanje", en: "Covered dining terrace",   de: "Überdachte Essterrasse",          it: "Terrazza coperta per pranzare" } },
-    { src: "images/08-pogled-more.webp",   caption: { hr: "Pogled na more",             en: "Sea view",                     de: "Meerblick",                       it: "Vista mare" } },
-    { src: "images/09-kuhinja.webp",       caption: { hr: "Kuhinja i blagovaonica",     en: "Kitchen and dining area",      de: "Küche und Essbereich",            it: "Cucina e zona pranzo" } },
-    { src: "images/10-hodnik.webp",        caption: { hr: "Predsoblje s radnim stolom", en: "Hallway with desk",            de: "Flur mit Schreibtisch",           it: "Ingresso con scrivania" } },
-    { src: "images/03-ulaz.webp",         caption: { hr: "Ulaz i privatni parking",    en: "Entrance and private parking", de: "Eingang und Privatparkplatz",     it: "Ingresso e parcheggio privato" } },
-    { src: "images/04-prilaz.webp",       caption: { hr: "Prilaz ispod loze",          en: "Driveway under the vines",     de: "Zufahrt unter den Weinreben",     it: "Viale sotto la vite" } },
-    { src: "images/05-vrt.webp",          caption: { hr: "Vrt s mediteranskim biljem", en: "Mediterranean garden",         de: "Mediterraner Garten",             it: "Giardino mediterraneo" } },
+    { src: "images/00-iz-zraka.webp", cat: "out", caption: { hr: "Vila, maslinici i more iz zraka", en: "The villa, olive groves and sea from above", de: "Villa, Olivenhaine und Meer aus der Luft", it: "La villa, gli uliveti e il mare dall'alto" } },
+    { src: "images/01-vila.webp", cat: "out", caption: { hr: "Vila i dvorište", en: "The villa and courtyard", de: "Villa und Innenhof", it: "La villa e il cortile" } },
+    { src: "images/06-terasa-pogled.webp", cat: "ter", caption: { hr: "Pogled s terase", en: "View from the terrace", de: "Blick von der Terrasse", it: "Vista dalla terrazza" } },
+    { src: "images/36-dnevni-boravak.webp", cat: "liv", caption: { hr: "Dnevni boravak", en: "Living room", de: "Wohnzimmer", it: "Soggiorno" } },
+    { src: "images/42-soba-zalazak.webp", cat: "bed", caption: { hr: "Spavaća soba", en: "Bedroom", de: "Schlafzimmer", it: "Camera da letto" } },
+    { src: "images/16-kamena-terasa.webp", cat: "out", caption: { hr: "Kamena terasa u vrtu", en: "Stone patio in the garden", de: "Steinterrasse im Garten", it: "Terrazza in pietra nel giardino" } },
+    { src: "images/09-kuhinja.webp", cat: "liv", caption: { hr: "Kuhinja i blagovaonica", en: "Kitchen and dining area", de: "Küche und Essbereich", it: "Cucina e zona pranzo" } },
+    { src: "images/07-terasa.webp", cat: "ter", caption: { hr: "Natkrivena terasa za objedovanje", en: "Covered dining terrace", de: "Überdachte Essterrasse", it: "Terrazza coperta per pranzare" } },
+    { src: "images/45-kupaonica-tus.webp", cat: "bath", caption: { hr: "Kupaonica s tušem", en: "Bathroom with shower", de: "Bad mit Dusche", it: "Bagno con doccia" } },
+    { src: "images/25-soba-vrt.webp", cat: "bed", caption: { hr: "Spavaća soba s izlazom na terasu", en: "Bedroom opening onto a terrace", de: "Schlafzimmer mit Zugang zur Terrasse", it: "Camera con uscita sulla terrazza" } },
+    { src: "images/15-rostilj.webp", cat: "out", caption: { hr: "Zidani kamin i roštilj", en: "Stone fireplace and barbecue", de: "Gemauerter Kamin und Grill", it: "Camino in muratura e barbecue" } },
+    { src: "images/19-pod-lozom.webp", cat: "out", caption: { hr: "Travnjak pod lozom", en: "Lawn under the vines", de: "Rasen unter den Weinreben", it: "Prato sotto la vite" } },
+    { src: "images/02-vila-terasa.webp", cat: "out", caption: { hr: "Natkrivene terase i vrt", en: "Covered terraces and garden", de: "Überdachte Terrassen und Garten", it: "Terrazze coperte e giardino" } },
+    { src: "images/11-dvoriste-lezaljke.webp", cat: "out", caption: { hr: "Ležaljke pred kućom", en: "Deckchairs by the house", de: "Liegestühle vor dem Haus", it: "Sdraio davanti alla casa" } },
+    { src: "images/12-vila-iz-vrta.webp", cat: "out", caption: { hr: "Vila iz vrta", en: "The villa from the garden", de: "Die Villa vom Garten aus", it: "La villa dal giardino" } },
+    { src: "images/14-vila-i-loza.webp", cat: "out", caption: { hr: "Vila i loza", en: "The villa and the vines", de: "Die Villa und die Weinreben", it: "La villa e la vite" } },
+    { src: "images/13-veliki-vrt.webp", cat: "out", caption: { hr: "Prostran vrt", en: "Spacious garden", de: "Weitläufiger Garten", it: "Ampio giardino" } },
+    { src: "images/17-travnjak.webp", cat: "out", caption: { hr: "Travnjak uz kuću", en: "Lawn beside the house", de: "Rasen neben dem Haus", it: "Prato accanto alla casa" } },
+    { src: "images/18-dvoriste.webp", cat: "out", caption: { hr: "Popločeno dvorište", en: "Paved courtyard", de: "Gepflasterter Hof", it: "Cortile lastricato" } },
+    { src: "images/03-ulaz.webp", cat: "out", caption: { hr: "Ulaz i privatni parking", en: "Entrance and private parking", de: "Eingang und Privatparkplatz", it: "Ingresso e parcheggio privato" } },
+    { src: "images/04-prilaz.webp", cat: "out", caption: { hr: "Prilaz ispod loze", en: "Driveway under the vines", de: "Zufahrt unter den Weinreben", it: "Viale sotto la vite" } },
+    { src: "images/05-vrt.webp", cat: "out", caption: { hr: "Vrt s mediteranskim biljem", en: "Mediterranean garden", de: "Mediterraner Garten", it: "Giardino mediterraneo" } },
+    { src: "images/08-pogled-more.webp", cat: "ter", caption: { hr: "Pogled na more", en: "Sea view", de: "Meerblick", it: "Vista mare" } },
+    { src: "images/48-pogled-vrt.webp", cat: "ter", caption: { hr: "Pogled na vrt i brežuljke", en: "View over the garden and hills", de: "Blick über Garten und Hügel", it: "Vista sul giardino e sulle colline" } },
+    { src: "images/38-balkon-pogled.webp", cat: "ter", caption: { hr: "Pogled s balkona", en: "View from the balcony", de: "Blick vom Balkon", it: "Vista dal balcone" } },
+    { src: "images/39-balkon.webp", cat: "ter", caption: { hr: "Balkon", en: "Balcony", de: "Balkon", it: "Balcone" } },
+    { src: "images/20-donja-terasa.webp", cat: "ter", caption: { hr: "Donja terasa", en: "Lower terrace", de: "Untere Terrasse", it: "Terrazza inferiore" } },
+    { src: "images/21-donja-terasa-stol.webp", cat: "ter", caption: { hr: "Donja terasa uz dvorište", en: "Lower terrace by the courtyard", de: "Untere Terrasse am Hof", it: "Terrazza inferiore sul cortile" } },
+    { src: "images/27-terasa-sobe.webp", cat: "ter", caption: { hr: "Mala terasa uz spavaću sobu", en: "Small terrace off the bedroom", de: "Kleine Terrasse am Schlafzimmer", it: "Piccola terrazza della camera" } },
+    { src: "images/28-terasa-sobe-2.webp", cat: "ter", caption: { hr: "Izlaz iz sobe na terasu", en: "From the bedroom to the terrace", de: "Vom Schlafzimmer auf die Terrasse", it: "Dalla camera alla terrazza" } },
+    { src: "images/37-dnevni-boravak-2.webp", cat: "liv", caption: { hr: "Dnevni boravak i blagovaonica", en: "Living room and dining area", de: "Wohnzimmer und Essbereich", it: "Soggiorno e zona pranzo" } },
+    { src: "images/41-blagovaonica.webp", cat: "liv", caption: { hr: "Blagovaonica s kaljevom peći", en: "Dining area with tiled stove", de: "Essbereich mit Kachelofen", it: "Zona pranzo con stufa in maiolica" } },
+    { src: "images/40-kuhinja-drvo.webp", cat: "liv", caption: { hr: "Kuhinja s drvenim elementima", en: "Kitchen with wooden units", de: "Küche mit Holzfronten", it: "Cucina con mobili in legno" } },
+    { src: "images/34-kuhinja-bijela.webp", cat: "liv", caption: { hr: "Svijetla kuhinja sa stolom", en: "Bright kitchen with table", de: "Helle Küche mit Esstisch", it: "Cucina luminosa con tavolo" } },
+    { src: "images/35-kuhinja-bijela-2.webp", cat: "liv", caption: { hr: "Svijetla kuhinja", en: "Bright kitchen", de: "Helle Küche", it: "Cucina luminosa" } },
+    { src: "images/23-kuhinja-tirkizna.webp", cat: "liv", caption: { hr: "Tirkizna kuhinja", en: "Turquoise kitchen", de: "Türkise Küche", it: "Cucina turchese" } },
+    { src: "images/24-kuhinja-tirkizna-2.webp", cat: "liv", caption: { hr: "Tirkizna kuhinja sa stolom", en: "Turquoise kitchen with table", de: "Türkise Küche mit Tisch", it: "Cucina turchese con tavolo" } },
+    { src: "images/10-hodnik.webp", cat: "liv", caption: { hr: "Predsoblje s radnim stolom", en: "Hallway with desk", de: "Flur mit Schreibtisch", it: "Ingresso con scrivania" } },
+    { src: "images/47-radni-stol.webp", cat: "liv", caption: { hr: "Radni kutak", en: "Work corner", de: "Arbeitsecke", it: "Angolo studio" } },
+    { src: "images/43-soba-zalazak-2.webp", cat: "bed", caption: { hr: "Spavaća soba s ormarom", en: "Bedroom with wardrobe", de: "Schlafzimmer mit Schrank", it: "Camera con armadio" } },
+    { src: "images/44-soba-jedrilica.webp", cat: "bed", caption: { hr: "Spavaća soba s pogledom na zelenilo", en: "Bedroom with a green view", de: "Schlafzimmer mit Blick ins Grüne", it: "Camera con vista sul verde" } },
+    { src: "images/33-soba-plava.webp", cat: "bed", caption: { hr: "Plava spavaća soba", en: "Blue bedroom", de: "Blaues Schlafzimmer", it: "Camera blu" } },
+    { src: "images/30-soba-smeda.webp", cat: "bed", caption: { hr: "Svijetla spavaća soba", en: "Bright bedroom", de: "Helles Schlafzimmer", it: "Camera luminosa" } },
+    { src: "images/22-soba-mala.webp", cat: "bed", caption: { hr: "Romantična soba", en: "Romantic bedroom", de: "Romantisches Zimmer", it: "Camera romantica" } },
+    { src: "images/26-soba-vrt-2.webp", cat: "bed", caption: { hr: "Soba s izlazom na terasu", en: "Room opening onto the terrace", de: "Zimmer mit Zugang zur Terrasse", it: "Camera con uscita sulla terrazza" } },
+    { src: "images/29-soba-vrt-3.webp", cat: "bed", caption: { hr: "Prostrana soba s kaučem", en: "Spacious bedroom with sofa", de: "Geräumiges Zimmer mit Sofa", it: "Camera spaziosa con divano" } },
+    { src: "images/31-kupaonica.webp", cat: "bath", caption: { hr: "Kupaonica s tušem i bideom", en: "Bathroom with shower and bidet", de: "Bad mit Dusche und Bidet", it: "Bagno con doccia e bidet" } },
+    { src: "images/32-kupaonica-2.webp", cat: "bath", caption: { hr: "Umivaonik i ogledalo", en: "Washbasin and mirror", de: "Waschbecken und Spiegel", it: "Lavabo e specchio" } },
+    { src: "images/46-kupaonica-perilica.webp", cat: "bath", caption: { hr: "Kupaonica s perilicom rublja", en: "Bathroom with washing machine", de: "Bad mit Waschmaschine", it: "Bagno con lavatrice" } },
   ],
   /* Fotografije koje se izmjenjuju na vrhu stranice (prva se učitava odmah). */
-  heroSlides: ["images/01-vila.webp", "images/06-terasa-pogled.webp", "images/02-vila-terasa.webp", "images/08-pogled-more.webp"],
-  /* Video iz drona: stavite npr. "video/dron.mp4" i zamijenit će slideshow na vrhu. */
-  heroVideo: "",
+  heroSlides: ["images/00-iz-zraka.webp", "images/01-vila.webp", "images/06-terasa-pogled.webp", "images/02-vila-terasa.webp", "images/08-pogled-more.webp"],
+  /* Video iz drona na vrhu stranice. Prazno "" = umjesto njega slideshow iz heroSlides. */
+  heroVideo: "video/dron.mp4", heroPoster: "images/dron-poster.webp",
+
+  /* Obilazak kuće: fotografije koje klize u stranu, redom. Nazivi su iz "photos". */
+  tour: ["36-dnevni-boravak", "41-blagovaonica", "40-kuhinja-drvo", "42-soba-zalazak", "44-soba-jedrilica", "45-kupaonica-tus", "39-balkon",
+         "25-soba-vrt", "33-soba-plava", "30-soba-smeda", "22-soba-mala", "31-kupaonica", "34-kuhinja-bijela", "15-rostilj"],
 
   /* "Dan u vili": fotografija za svaki dio dana, tekstovi su niže pod "story". */
-  storyPhotos: ["images/04-prilaz.webp", "images/07-terasa.webp", "images/08-pogled-more.webp", "images/06-terasa-pogled.webp"],
+  storyPhotos: ["images/04-prilaz.webp", "images/07-terasa.webp", "images/00-iz-zraka.webp", "images/15-rostilj.webp"],
 
   /* Animirana ruta: [mjesto, udaljenost, položaj na putu 0–1]. Shematski prikaz. */
   route: [["Polari", "2,9 km", .27], ["Cuvi", "3,8 km", .49], ["Škaraba", "5 km", .66], ["Zlatni rt", "6 km", .82], ["euphemia", "7,2 km", 1]],
@@ -370,18 +414,29 @@ window.I18N = {
 /* Story, route and motion texts */
 (() => {
   const X = {
-    hr: { "story.kicker": "Dan u Villi Mariji Nives", "gal.view": "Pogledaj", "hero.pause": "Zaustavi izmjenu fotografija", "hero.play": "Pokreni izmjenu fotografija",
+    hr: { "story.kicker": "Dan u Villi Mariji Nives", "gal.view": "Pogledaj", "hero.pause": "Zaustavi animaciju", "hero.play": "Pokreni animaciju",
       "route.title": "Od vile do mora i starog grada", "route.note": "Shematski prikaz, nije u mjerilu",  "route.villa": "Vila",
-      story: [["Dolazak", "Prođite ispod loze i parkirajte u svom dvorištu."], ["Jutro", "Prva kava na natkrivenoj terasi, uz pogled na zelenilo."], ["Poslijepodne", "More se vidi s kuće, a plaža Polari udaljena je 2,9 km."], ["Večer", "Dugi stol, roštilj i večera na otvorenom za sve."]] },
-    en: { "story.kicker": "A day at Villa Maria Nives", "gal.view": "View", "hero.pause": "Pause slideshow", "hero.play": "Play slideshow",
+      story: [["Dolazak", "Prođite ispod loze i parkirajte u svom dvorištu."], ["Jutro", "Prva kava na natkrivenoj terasi, uz pogled na zelenilo."], ["Poslijepodne", "More se vidi s kuće, a plaža Polari udaljena je 2,9 km."], ["Večer", "Vatra u kaminu, roštilj i večera na otvorenom za sve."]] },
+    en: { "story.kicker": "A day at Villa Maria Nives", "gal.view": "View", "hero.pause": "Pause animation", "hero.play": "Play animation",
       "route.title": "From the villa to the sea and the old town", "route.note": "Schematic, not to scale", "route.villa": "Villa",
-      story: [["Arrival", "Drive in under the vines and park in your own courtyard."], ["Morning", "First coffee on the covered terrace, looking out over the green."], ["Afternoon", "You can see the sea from the house, and Polari beach is 2.9 km away."], ["Evening", "A long table, a barbecue and dinner outdoors for everyone."]] },
-    de: { "story.kicker": "Ein Tag in der Villa Maria Nives", "gal.view": "Ansehen", "hero.pause": "Diashow anhalten", "hero.play": "Diashow abspielen",
+      story: [["Arrival", "Drive in under the vines and park in your own courtyard."], ["Morning", "First coffee on the covered terrace, looking out over the green."], ["Afternoon", "You can see the sea from the house, and Polari beach is 2.9 km away."], ["Evening", "A fire in the stone hearth, a barbecue and dinner outdoors for everyone."]] },
+    de: { "story.kicker": "Ein Tag in der Villa Maria Nives", "gal.view": "Ansehen", "hero.pause": "Animation anhalten", "hero.play": "Animation abspielen",
       "route.title": "Von der Villa ans Meer und in die Altstadt", "route.note": "Schematisch, nicht maßstabsgetreu", "route.villa": "Villa",
-      story: [["Ankunft", "Fahren Sie unter den Weinreben hindurch und parken Sie im eigenen Hof."], ["Morgen", "Der erste Kaffee auf der überdachten Terrasse mit Blick ins Grüne."], ["Nachmittag", "Vom Haus sieht man das Meer, und der Strand Polari ist 2,9 km entfernt."], ["Abend", "Ein langer Tisch, ein Grill und Abendessen im Freien für alle."]] },
-    it: { "story.kicker": "Una giornata a Villa Maria Nives", "gal.view": "Guarda", "hero.pause": "Metti in pausa le foto", "hero.play": "Avvia le foto",
+      story: [["Ankunft", "Fahren Sie unter den Weinreben hindurch und parken Sie im eigenen Hof."], ["Morgen", "Der erste Kaffee auf der überdachten Terrasse mit Blick ins Grüne."], ["Nachmittag", "Vom Haus sieht man das Meer, und der Strand Polari ist 2,9 km entfernt."], ["Abend", "Feuer im gemauerten Kamin, Grill und Abendessen im Freien für alle."]] },
+    it: { "story.kicker": "Una giornata a Villa Maria Nives", "gal.view": "Guarda", "hero.pause": "Metti in pausa l'animazione", "hero.play": "Avvia l'animazione",
       "route.title": "Dalla villa al mare e al centro storico", "route.note": "Schema, non in scala", "route.villa": "Villa",
-      story: [["Arrivo", "Entrate sotto la vite e parcheggiate nel vostro cortile."], ["Mattina", "Il primo caffè sulla terrazza coperta, con vista sul verde."], ["Pomeriggio", "Dalla casa si vede il mare e la spiaggia di Polari è a 2,9 km."], ["Sera", "Un lungo tavolo, il barbecue e la cena all'aperto per tutti."]] },
+      story: [["Arrivo", "Entrate sotto la vite e parcheggiate nel vostro cortile."], ["Mattina", "Il primo caffè sulla terrazza coperta, con vista sul verde."], ["Pomeriggio", "Dalla casa si vede il mare e la spiaggia di Polari è a 2,9 km."], ["Sera", "Il fuoco nel camino, il barbecue e la cena all'aperto per tutti."]] },
+  };
+  for (const l in X) if (window.I18N[l]) Object.assign(window.I18N[l], X[l]);
+})();
+
+/* Room tour + gallery filters */
+(() => {
+  const X = {
+    hr: { "tour.kicker": "Obilazak kuće", "tour.title": "Prošećite kroz kuću", cats: { all: "Sve", out: "Vani i vrt", ter: "Terase i pogled", liv: "Boravak i kuhinje", bed: "Spavaće sobe", bath: "Kupaonice" } },
+    en: { "tour.kicker": "House tour", "tour.title": "Walk through the house", cats: { all: "All", out: "Outside and garden", ter: "Terraces and views", liv: "Living and kitchens", bed: "Bedrooms", bath: "Bathrooms" } },
+    de: { "tour.kicker": "Rundgang", "tour.title": "Ein Rundgang durchs Haus", cats: { all: "Alle", out: "Außen und Garten", ter: "Terrassen und Aussicht", liv: "Wohnen und Küchen", bed: "Schlafzimmer", bath: "Bäder" } },
+    it: { "tour.kicker": "Visita alla casa", "tour.title": "Passeggiate per la casa", cats: { all: "Tutte", out: "Esterni e giardino", ter: "Terrazze e vista", liv: "Soggiorno e cucine", bed: "Camere", bath: "Bagni" } },
   };
   for (const l in X) if (window.I18N[l]) Object.assign(window.I18N[l], X[l]);
 })();

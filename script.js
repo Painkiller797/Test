@@ -16,7 +16,7 @@
   let lang = store.get("lang") || (navigator.language || "hr").slice(0, 2);
   if (!langs.includes(lang)) lang = "en";
   const t = k => T[lang][k] ?? T.en[k] ?? k;
-  let firstRender = true;
+  let firstRender = true, galCat = "all", galAll = false;
   const dist = d => lang === "en" ? d.replace(",", ".") : d;
 
   const PH = {
@@ -25,7 +25,7 @@
     bathroom: ["bath", "#9cc7d6", "#4f8ea6"], rovinj: ["church", "#e9806e", "#6b3b4a"],
   };
   const media = () => S.photos.length
-    ? S.photos.map(p => ({ src: p.src, thumb: p.src.replace(/^images\//, "images/thumb/"), cap:(p.caption && (p.caption[lang] || p.caption.en)) || "" }))
+    ? S.photos.map(p => ({ src: p.src, thumb: p.src.replace(/^images\//, "images/thumb/"), cat: p.cat, cap: (p.caption && (p.caption[lang] || p.caption.en)) || "" }))
     : S.placeholders.map(k => ({ ph: k, cap: t("ph")[k] || k }));
   const phArt = (k, label) => {
     const [ic, a, b] = PH[k] || ["image", "#7ec8d8", "#2f8fa3"];
@@ -55,7 +55,11 @@
       `<button class="tile" data-reveal="zoom" style="--d:${(i % 4) * .08}s" data-i="${i}" aria-label="${esc(x.cap)}">
         ${x.src ? `<img class="img" src="${esc(x.thumb)}" alt="" loading="lazy" decoding="async" width="900" height="601">` : phArt(x.ph, x.cap)}
         <span class="zoom"><i data-lucide="maximize-2"></i></span><span class="cap">${esc(x.cap)}</span></button>`).join("");
+    const cats = t("cats");
+    $("#gal-filter").innerHTML = Object.keys(cats).map(k => { const n = k === "all" ? m.length : m.filter(x => x.cat === k).length;
+      return n ? `<button type="button" data-cat="${k}" aria-pressed="${k === galCat}">${esc(cats[k])}<small>${n}</small></button>` : ""; }).join("");
     layoutGallery();
+    renderTour();
     $$("[data-photo]").forEach(el => {
       const x = m[+el.dataset.photo] || m[0];
       el.innerHTML = x.src ? "" : phArt(x.ph, x.cap);
@@ -130,10 +134,14 @@
     const nav = $("#hero-nav"), hp = $("#hero-photo");
     if (!heroReady) {
       heroReady = true; hp.classList.add("on");
+      const conn = navigator.connection;
+      if (conn && conn.saveData) S.heroVideo = "";
       if (S.heroVideo) {
-        hp.innerHTML = `<video muted loop playsinline preload="metadata" poster="${esc(S.heroSlides[0])}"></video>`;
-        const v = $("video", hp); v.muted = true; v.src = S.heroVideo;
-        v.addEventListener("error", () => { v.remove(); hp.innerHTML = `<div class="slide on" style="background-image:url('${esc(S.heroSlides[0])}')"></div>`; nav.innerHTML = ""; });
+        hp.innerHTML = `<video muted loop playsinline preload="auto" poster="${esc(S.heroPoster || S.heroSlides[0])}"></video>`;
+        const v = $("video", hp); v.muted = true;
+        v.addEventListener("error", () => { S.heroVideo = ""; heroReady = false; setupHero(); }, { once: true }); // no video: slideshow instead
+        v.src = S.heroVideo;
+        new IntersectionObserver(([e]) => { if (!v.isConnected || !heroPlaying) return; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }).observe(hero);
       } else {
         hp.innerHTML = S.heroSlides.map((p, i) => `<div class="slide${i ? "" : " on"}" data-src="${esc(p)}"${i ? "" : ` style="background-image:url('${esc(p)}')"`}></div>`).join("");
       }
@@ -148,7 +156,7 @@
     b.setAttribute("aria-label", t(heroPlaying ? "hero.pause" : "hero.play"));
     $("#hero").classList.toggle("paused", !heroPlaying);
     const v = $("#hero-photo video");
-    if (v) { heroPlaying ? v.play().catch(() => {}) : v.pause(); return; }
+    if (v) { if (heroPlaying) v.play().catch(e => { if (e.name === "NotAllowedError") { heroPlaying = false; heroState(); } }); else v.pause(); return; }
     markSlide(); clearInterval(heroTimer);
     if (heroPlaying) heroTimer = setInterval(nextSlide, 6500);
   }
@@ -174,7 +182,47 @@
       return `<li class="${i % 2 ? "up" : "down"}${i ? "" : " home"}" data-p="${p}" style="left:${x}%;top:${y}%"><b></b><span><strong>${esc(pl[n] || n)}</strong>${d ? `<small>${esc(dist(d))}</small>` : ""}</span></li>`;
     }).join("");
   }
+  /* ---------------- House tour: sideways strip ---------------- */
+  const tour = $("#tour"), tourView = $("#tour-view"), tourTrack = $("#tour-track");
+  const TOUR_PACE = .65; // page scroll per pixel of sideways travel
+  let tourMax = 0, tourPinned = false;
+  function renderTour() {
+    const m = media();
+    tourTrack.innerHTML = S.tour.map(k => { const i = m.findIndex(x => x.src.includes(k)); if (i < 0) return ""; const x = m[i];
+      return `<button type="button" class="room" data-i="${i}"><span class="room-img"><img src="${esc(x.thumb)}" srcset="${esc(x.thumb)} 900w, ${esc(x.src)} 1600w" sizes="(max-width: 980px) 82vw, 60vw" alt="" loading="lazy" decoding="async"></span><span class="room-cap">${esc(x.cap)}</span></button>`; }).join("");
+    sizeTour();
+  }
+  function sizeTour() {
+    tourPinned = !reduce && innerWidth > 980 && innerHeight > 520;
+    tour.classList.toggle("pinned", tourPinned);
+    tourTrack.style.transform = "";
+    tourMax = Math.max(0, tourTrack.scrollWidth - tourView.clientWidth);
+    tour.style.height = tourPinned ? `${innerHeight + tourMax * TOUR_PACE}px` : "";
+    moveTour();
+  }
+  function moveTour() {
+    let p;
+    if (tourPinned) {
+      p = Math.min(1, Math.max(0, -tour.getBoundingClientRect().top / (tourMax * TOUR_PACE || 1)));
+      tourTrack.style.transform = `translate3d(${-p * tourMax}px,0,0)`;
+    } else p = tourView.scrollLeft / (tourView.scrollWidth - tourView.clientWidth || 1);
+    $("#tour-bar").style.transform = `scaleX(${p})`;
+    const n = tourTrack.children.length;
+    $("#tour-count").textContent = `${Math.min(n, Math.round(p * (n - 1)) + 1)} / ${n}`;
+    if (!reduce) $$(".room", tourTrack).forEach(r => { const b = r.getBoundingClientRect(); // photo drifts inside its frame
+      if (b.right > -200 && b.left < innerWidth + 200) r.firstElementChild.firstElementChild.style.translate = `${((b.left + b.width / 2) / innerWidth - .5) * -9}% 0`; });
+  }
+  tourView.addEventListener("scroll", () => { if (!tourPinned) moveTour(); }, { passive: true });
+  addEventListener("resize", sizeTour);
+  tourTrack.addEventListener("click", e => { const r = e.target.closest(".room"); if (r) { lbSet = [...tourTrack.children].map(x => +x.dataset.i); openLb(+r.dataset.i, $("img", r)); } });
+  tourTrack.addEventListener("focusin", e => { const r = e.target.closest(".room"); // keyboard: bring the focused room into view
+    if (!r || !tourPinned || !r.matches(":focus-visible")) return;
+    const b = r.getBoundingClientRect(); if (b.left >= 0 && b.right <= innerWidth) return;
+    const x = Math.min(tourMax, Math.max(0, r.offsetLeft - 80)), y = tour.getBoundingClientRect().top + scrollY + x * TOUR_PACE;
+    if (lenis) lenis.scrollTo(y, { immediate: true }); else scrollTo(0, y); });
+
   function scrollScenes() {
+    if (tourPinned) moveTour();
     const n = S.storyPhotos.length, r = story.getBoundingClientRect(), span = r.height - innerHeight;
     if (r.top < innerHeight && r.bottom > 0) {
       const p = Math.min(.9999, Math.max(0, -r.top / span)) * n, step = Math.floor(p);
@@ -302,7 +350,7 @@
     addEventListener("pointermove", e => {
       mx = e.clientX; my = e.clientY;
       if (!live) { live = true; px = mx; py = my; cur.classList.add("on"); requestAnimationFrame(follow); }
-      cur.classList.toggle("view", !!e.target.closest(".tile"));
+      cur.classList.toggle("view", !!e.target.closest(".tile, .room"));
       cur.classList.toggle("link", !!e.target.closest("a, button, input, select, textarea, iframe"));
     }, { passive: true });
     document.addEventListener("mouseleave", () => { live = false; cur.classList.remove("on"); });
@@ -312,38 +360,41 @@
 
   /* ---------------- Gallery lightbox ---------------- */
   const lb = $("#lightbox"), lbImg = $("#lb-img"), lbCap = $("#lb-cap");
-  let idx = 0;
+  let idx = 0, lbSet = [], lbFrom = null;
+  const step = d => { const k = lbSet.indexOf(idx); show(lbSet[(k + d + lbSet.length) % lbSet.length]); };
   function show(i) {
-    const m = media(); idx = (i + m.length) % m.length; const x = m[idx];
+    const m = media(); idx = i; const x = m[idx];
     lbImg.className = "lb-img" + (x.src ? "" : " is-ph");
     lbImg.style.backgroundImage = x.src ? `url('${x.src}'), url('${x.thumb}')` : ""; // thumbnail shows until the full photo is in
     lbImg.innerHTML = x.src ? "" : phArt(x.ph, x.cap);
-    lbCap.textContent = `${x.cap} · ${idx + 1}/${m.length}`;
+    lbCap.textContent = `${x.cap} · ${lbSet.indexOf(idx) + 1}/${lbSet.length}`;
     lbImg.style.animation = "none"; lbImg.offsetHeight; lbImg.style.animation = "";
     icons();
   }
   // The clicked photo itself grows into the lightbox and shrinks back (View Transitions API; plain fade elsewhere).
-  const tileImg = i => { const el = $(`.tile[data-i="${i}"] .img`); if (!el) return null;
-    const r = el.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight ? el : null; };
+  const onScreen = el => { if (!el) return null; const r = el.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth ? el : null; };
+  const homeOf = i => $(`#${lbFrom} [data-i="${i}"]`);
+  const imgOf = i => { const h = homeOf(i); return onScreen(h && $("img", h)); };
   function morph(from, change, to) {
     if (!document.startViewTransition || reduce || !from) return change();
     root.classList.add("morphing"); from.style.viewTransitionName = "photo";
     const vt = document.startViewTransition(() => { from.style.viewTransitionName = ""; change(); const el = to(); if (el) el.style.viewTransitionName = "photo"; });
-    vt.finished.finally(() => { root.classList.remove("morphing"); [lbImg, ...$$(".tile .img")].forEach(el => { el.style.viewTransitionName = ""; }); });
+    vt.finished.finally(() => { root.classList.remove("morphing"); [lbImg, ...$$(".tile .img, .room img")].forEach(el => { el.style.viewTransitionName = ""; }); });
   }
-  const openLb = i => morph(tileImg(i), () => { show(i); lb.hidden = false; document.body.style.overflow = "hidden"; if (lenis) lenis.stop(); $(".lb-close").focus({ preventScroll: true }); }, () => lbImg);
-  const closeLb = () => { if (lb.hidden) return; morph(tileImg(idx) && lbImg, () => { lb.hidden = true; document.body.style.overflow = ""; if (lenis) lenis.start();
-    const tl = $(`.tile[data-i="${idx}"]`); if (tl) tl.focus({ preventScroll: true }); }, () => tileImg(idx)); };
-  $("#gallery-grid").addEventListener("click", e => { const tl = e.target.closest(".tile"); if (tl) openLb(+tl.dataset.i); });
+  const openLb = (i, img) => { lbFrom = img && img.closest("#tour-track") ? "tour-track" : "gallery-grid";
+    morph(onScreen(img), () => { show(i); lb.hidden = false; document.body.style.overflow = "hidden"; if (lenis) lenis.stop(); $(".lb-close").focus({ preventScroll: true }); }, () => lbImg); };
+  const closeLb = () => { if (lb.hidden) return; morph(imgOf(idx) && lbImg, () => { lb.hidden = true; document.body.style.overflow = ""; if (lenis) lenis.start();
+    const h = homeOf(idx); if (h) h.focus({ preventScroll: true }); }, () => imgOf(idx)); };
+  $("#gallery-grid").addEventListener("click", e => { const tl = e.target.closest(".tile"); if (tl) { lbSet = galTiles().map(x => +x.dataset.i); openLb(+tl.dataset.i, $(".img", tl)); } });
   $(".lb-close").addEventListener("click", closeLb);
-  $(".lb-prev").addEventListener("click", () => show(idx - 1));
-  $(".lb-next").addEventListener("click", () => show(idx + 1));
+  $(".lb-prev").addEventListener("click", () => step(-1));
+  $(".lb-next").addEventListener("click", () => step(1));
   lb.addEventListener("click", e => { if (e.target === lb) closeLb(); });
   addEventListener("keydown", e => { if (lb.hidden) return;
-    if (e.key === "Escape") closeLb(); if (e.key === "ArrowLeft") show(idx - 1); if (e.key === "ArrowRight") show(idx + 1);
+    if (e.key === "Escape") closeLb(); if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1);
     if (e.key === "Tab") { const f = $$("button", lb), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); } });
   let sx = 0; lb.addEventListener("touchstart", e => sx = e.touches[0].clientX, { passive: true });
-  lb.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1)); });
+  lb.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); });
 
   /* ---------------- Reviews carousel ---------------- */
   let page = 0, timer;
@@ -365,19 +416,25 @@
 
   /* ---------------- Gallery layout: fill last row, "show all" ---------------- */
   const GAL_LIMIT = 12;
-  let galAll = false;
+  const galTiles = () => $$("#gallery-grid .tile").filter(tl => galCat === "all" || media()[+tl.dataset.i].cat === galCat);
   function layoutGallery() {
-    const grid = $("#gallery-grid"), tiles = $$(".tile", grid), n = tiles.length;
-    const cols = innerWidth <= 980 ? 2 : 4;
+    const tiles = galTiles(), n = tiles.length, cols = innerWidth <= 980 ? 2 : 4;
     const visible = galAll || n <= GAL_LIMIT + 2 ? n : GAL_LIMIT;
-    tiles.forEach((tl, i) => { tl.classList.toggle("extra", i >= visible); tl.style.setProperty("--span", "1"); });
-    grid.classList.toggle("all", visible === n);
+    $$("#gallery-grid .tile").forEach(tl => { tl.classList.add("extra"); tl.classList.remove("big"); tl.style.setProperty("--span", "1"); });
+    tiles.slice(0, visible).forEach(tl => tl.classList.remove("extra"));
+    if (n) tiles[0].classList.add("big");
     const r = (visible + 3) % cols;
     if (r && visible > 1) tiles[visible - 1].style.setProperty("--span", String(cols - r + 1));
     $("#gal-more-wrap").hidden = visible === n;
     $("#gal-more span").textContent = `${t("gal.more")} (${n})`;
   }
-  $("#gal-more").addEventListener("click", () => { galAll = true; layoutGallery(); observeReveals(true); });
+  const popTiles = els => { if (G && !reduce) G.fromTo(els, { opacity: 0, scale: .92 }, { opacity: 1, scale: 1, duration: .6, ease: "power3.out", stagger: { amount: .35 }, overwrite: true, clearProps: "opacity,transform,clipPath" }); };
+  const shown = () => $$("#gallery-grid .tile:not(.extra)");
+  $("#gal-more").addEventListener("click", () => { const before = new Set(shown()); galAll = true; layoutGallery(); popTiles(shown().filter(x => !before.has(x))); });
+  $("#gal-filter").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    galCat = b.dataset.cat; galAll = false;
+    $$("#gal-filter button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    layoutGallery(); popTiles(shown()); });
   addEventListener("resize", layoutGallery);
 
   /* ---------------- All amenities toggle ---------------- */

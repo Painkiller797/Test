@@ -11,7 +11,8 @@ Statična stranica bez build koraka: otvorite `index.html` ili objavite cijelu m
 | `vendor/` | GSAP, ScrollTrigger, Lenis, Lucide (lokalne kopije) |
 | `tools/preview.py` | Priprema `index.html` za claude.ai pregled |
 
-- **Nova fotografija:** dodajte obje veličine i redak u `photos`.
-- **Fotografije na vrhu:** `heroSlides`. **Video iz drona:** `heroVideo: "video/dron.mp4"` (bez zvuka, 10–20 s, do 10 MB).
+- **Nova fotografija:** dodajte obje veličine i redak u `photos` (`cat` određuje filter u galeriji).
+- **Video na vrhu:** `heroVideo` (bez zvuka, 10–20 s, do 10 MB) i `heroPoster` (prvi kadar). Bez videa se vrte `heroSlides`.
+- **Obilazak kuće:** popis `tour`.
 - **Dan u vili:** `storyPhotos` i tekstovi `story`.
 - **Cijene:** ispunite `rates`; procjena cijene se tada sama uključuje.
