@@ -441,3 +441,129 @@ nav a:hover::after, nav a.active::after { transform: scaleX(1); transform-origin
 .copyable { user-select: all; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .send-text { width: 100%; margin-top: 14px; font: .85rem/1.55 var(--sans); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); resize: vertical; text-align: left; }
 @media (max-width: 640px) { .send-actions .btn { flex: 1 1 100%; } #cal-updated { margin-left: 0; flex-basis: 100%; } }
+
+/* =====================================================================
+   MOTION LAYER
+   ===================================================================== */
+html.lenis { height: auto; scroll-behavior: auto; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+.lenis:not(.lenis-smooth) iframe { pointer-events: auto; }
+
+/* ---------- Intro: the logo draws itself, then two curtains open ---------- */
+.intro-screen { display: none; }
+.intro .intro-screen { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; animation: introEnd 0s 2.6s forwards; }
+@keyframes introEnd { to { visibility: hidden; } }
+.intro-half { position: absolute; left: 0; right: 0; height: 50.5%; background: #0b4f58; animation: curtainUp .95s cubic-bezier(.76, 0, .24, 1) 1.6s forwards; }
+.intro-half:first-child { top: 0; }
+.intro-half:nth-child(2) { bottom: 0; animation-name: curtainDown; }
+@keyframes curtainUp { to { transform: translateY(-101%); } }
+@keyframes curtainDown { to { transform: translateY(101%); } }
+.intro-logo { position: relative; color: #fff6ea; text-align: center; animation: introLogo .4s ease-in 1.4s forwards; }
+@keyframes introLogo { to { opacity: 0; transform: scale(1.06); } }
+.intro-logo svg { width: 116px; height: 116px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.intro-logo circle, .intro-logo path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1s var(--ease) .1s forwards; }
+.intro-logo circle { transform: rotate(-90deg); transform-origin: center; }
+.intro-logo path { stroke: #f0957b; stroke-width: 5; animation-delay: .35s; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.intro-logo p { margin: 16px 0 0; font: 700 1.7rem var(--serif); opacity: 0; transform: translateY(12px); animation: fadeUp .7s var(--ease) .55s forwards; }
+.intro .split .w > span { animation-delay: calc(1.85s + var(--i) * .08s); }
+.intro .reveal-load { animation-delay: calc(1.6s + var(--d, 0s)); }
+
+/* ---------- Hero slideshow / drone video ---------- */
+.hero-photo { overflow: hidden; }
+.hero-photo .slide, .hero-photo video { position: absolute; inset: 0; width: 100%; height: 100%; background-size: cover; background-position: center; object-fit: cover; }
+.hero-photo .slide { opacity: 0; transition: opacity 1.8s ease; }
+.hero-photo .slide.on { opacity: 1; z-index: 1; }
+.hero-photo .slide.on, .hero-photo .slide.was { animation: kenburns 10s linear both; }
+.hero-photo .slide:nth-child(even).on, .hero-photo .slide:nth-child(even).was { animation-name: kenburns2; }
+.paused .slide { animation-play-state: paused !important; }
+@keyframes kenburns { from { transform: scale(1.02); } to { transform: scale(1.14) translate(-1.2%, -1%); } }
+@keyframes kenburns2 { from { transform: scale(1.14) translate(1.2%, 0); } to { transform: scale(1.02); } }
+.hero-nav { position: absolute; z-index: 5; right: 5vw; bottom: 104px; display: flex; align-items: center; gap: 7px; }
+.hero-nav > i { width: 18px; height: 3px; border-radius: 3px; background: rgba(255,255,255,.45); transition: background .5s, width .5s var(--ease); }
+.hero-nav > i.on { width: 36px; background: #fff; }
+.hero-nav button { width: 44px; height: 44px; border: 0; background: none; color: #fff; cursor: pointer; display: grid; place-items: center; }
+
+/* ---------- Headings: letters rise, then a wave is drawn underneath ---------- */
+.lw { display: inline-block; overflow: hidden; vertical-align: top; padding: .06em 0 .14em; margin: -.06em 0 -.14em; white-space: nowrap; }
+.lw > span { display: inline-block; transform: translateY(115%); }
+.go .lw > span { transform: none; transition: transform .8s var(--ease) calc(var(--n) * 25ms); }
+h2[data-reveal]::after { content: ""; display: block; width: 108px; height: 12px; margin: 14px auto 0; background: var(--accent-2);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 12'%3E%3Cpath d='M2 6q8.7-8 17.4 0t17.4 0 17.4 0 17.4 0 17.4 0 17 0' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 12'%3E%3Cpath d='M2 6q8.7-8 17.4 0t17.4 0 17.4 0 17.4 0 17.4 0 17 0' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  clip-path: inset(0); transition: clip-path 1.1s var(--ease) .35s; }
+h2.letters:not(.go)::after { clip-path: inset(0 100% 0 0); transition: none; }
+
+/* ---------- Story ---------- */
+.story { height: 420vh; position: relative; background: #10242a; }
+.story-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; color: #fff; }
+.story-photo { position: absolute; inset: 0; background-size: cover; background-position: center; clip-path: inset(100% 0 0 0); transform: scale(1.15); transition: clip-path 1.1s cubic-bezier(.76, 0, .24, 1), transform 1.8s var(--ease); }
+.story-photo.on { clip-path: inset(0); transform: none; }
+.story-photo:last-child::after { content: ""; position: absolute; inset: 0; background: linear-gradient(200deg, rgba(240,140,70,.45), rgba(70,25,70,.45)); mix-blend-mode: multiply; }
+.story-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,22,28,.86) 0%, rgba(8,22,28,.45) 38%, transparent 68%); }
+.story-text { position: absolute; z-index: 2; left: max(5vw, calc((100vw - 1180px) / 2)); right: 90px; bottom: 11vh; }
+.story-text .kicker { text-align: left; font-family: var(--sans); color: #ffd2c2; font-size: .95rem; letter-spacing: .02em; text-transform: none; margin-bottom: 14px; }
+.story-steps { display: grid; }
+.story-step { grid-area: 1 / 1; max-width: 640px; align-self: end; opacity: 0; transform: translateY(44px); visibility: hidden; transition: opacity .35s, transform .7s var(--ease), visibility 0s .35s; }
+.story-step.past { transform: translateY(-44px); }
+.story-step.on { opacity: 1; transform: none; visibility: visible; transition: opacity .7s .35s, transform .9s var(--ease) .3s, visibility 0s .3s; }
+.story-step h3 { font: 700 clamp(2.6rem, 7vw, 5rem)/1.05 var(--serif); margin: 0 0 12px; }
+.story-step p { margin: 0; font-size: clamp(1.05rem, 2vw, 1.35rem); line-height: 1.5; max-width: 30em; }
+.story-bars { position: absolute; z-index: 2; right: max(24px, 5vw); bottom: 11vh; display: grid; gap: 8px; }
+.story-bars span { width: 4px; height: 52px; border-radius: 4px; background: rgba(255,255,255,.3); overflow: hidden; }
+.story-bars i { display: block; height: 100%; background: #fff; transform: scaleY(0); transform-origin: top; }
+
+/* ---------- Route map ---------- */
+.route { grid-column: 1 / -1; margin: 0; min-width: 0; }
+.route figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; margin-bottom: 14px; }
+.route figcaption strong { font: 700 1.5rem/1.25 var(--serif); }
+.route-map { position: relative; height: 380px; border-radius: 24px; overflow: hidden; background: #7cc3cb; box-shadow: var(--shadow); color: #1f2a33; }
+.route-map svg:not(.lucide) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.route-map path { vector-effect: non-scaling-stroke; }
+.route .land { fill: #efe3c4; }
+.route .shore { fill: none; stroke: #fff; stroke-width: 7; opacity: .85; }
+.route .road-bg, .route .road { fill: none; stroke-linecap: round; }
+.route .road-bg { stroke: #cdbb90; stroke-width: 4; stroke-dasharray: 1 11; }
+.route .road { stroke: #c9543a; stroke-width: 5; transform-box: view-box; }
+.route ol { list-style: none; margin: 0; padding: 0; }
+.route li { position: absolute; width: 0; height: 0; }
+.route li b { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 4px solid #c9543a; transform: scale(0); transition: transform .5s cubic-bezier(.34, 1.7, .5, 1); }
+.route li span { position: absolute; left: 0; width: max-content; max-width: 150px; translate: -50% 0; padding: 6px 11px; border-radius: 10px; background: #fff; text-align: center; line-height: 1.25; font-size: .9rem; box-shadow: 0 4px 14px rgba(31,42,51,.18); opacity: 0; transform: translateY(10px); transition: opacity .4s, transform .5s var(--ease); }
+.route li small { display: block; color: #0b6f79; font-weight: 600; }
+.route li.up span { bottom: 20px; } .route li.down span { top: 20px; }
+.route li.home span { top: auto; bottom: 28px; background: #0b6f79; color: #fff; }
+.route li.on b { transform: none; }
+.route li.on span { opacity: 1; transform: none; }
+.route li:last-child span { translate: -40% 0; }
+.route-car { position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; display: grid; place-items: center; background: #c9543a; color: #fff; box-shadow: 0 6px 16px rgba(31,42,51,.35); }
+
+/* ---------- Cursor ring + magnetic buttons ---------- */
+.btn, .fab, .cal-btn { transition: transform .35s var(--ease), translate .35s var(--ease), box-shadow .35s, background .3s, color .3s; }
+.cursor { position: fixed; left: 0; top: 0; z-index: 150; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.cursor.on { opacity: 1; }
+.cursor span { position: absolute; width: 34px; height: 34px; translate: -50% -50%; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--accent-2); color: transparent; font: 600 .82rem var(--sans); transition: width .4s var(--ease), height .4s var(--ease), background .3s, color .2s; }
+.cursor.link span { width: 12px; height: 12px; }
+.cursor.view span { width: 92px; height: 92px; background: rgba(201,84,58,.92); color: #fff; border-color: transparent; }
+
+/* ---------- Photo grows from the gallery into the lightbox ---------- */
+.morphing .lightbox, .morphing .lb-img { animation: none !important; }
+::view-transition-group(photo) { animation-duration: .55s; animation-timing-function: cubic-bezier(.3, 0, .1, 1); overflow: clip; border-radius: 14px; }
+::view-transition-image-pair(photo) { width: 100%; height: 100%; }
+::view-transition-old(photo), ::view-transition-new(photo) { width: 100%; height: 100%; object-fit: cover; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
+
+@media (max-width: 640px) {
+  .hero-nav { right: 8px; bottom: 96px; }
+  .hero-nav > i { display: none; }
+  .story { height: 360vh; }
+  .story-text { left: 20px; right: 56px; }
+  .story-bars { right: 18px; }
+  .story-bars span { height: 38px; }
+  .route-map { height: 340px; }
+  .route li span { font-size: .74rem; padding: 5px 7px; max-width: 86px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cursor { display: none; }
+  .hero-photo .slide { animation: none !important; }
+}
+.hero-nav button svg.lucide { width: 20px; height: 20px; }

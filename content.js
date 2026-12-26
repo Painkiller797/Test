@@ -25,6 +25,17 @@ window.SITE = {
     { src: "images/04-prilaz.webp",       caption: { hr: "Prilaz ispod loze",          en: "Driveway under the vines",     de: "Zufahrt unter den Weinreben",     it: "Viale sotto la vite" } },
     { src: "images/05-vrt.webp",          caption: { hr: "Vrt s mediteranskim biljem", en: "Mediterranean garden",         de: "Mediterraner Garten",             it: "Giardino mediterraneo" } },
   ],
+  /* Fotografije koje se izmjenjuju na vrhu stranice (prva se učitava odmah). */
+  heroSlides: ["images/01-vila.webp", "images/06-terasa-pogled.webp", "images/02-vila-terasa.webp", "images/08-pogled-more.webp"],
+  /* Video iz drona: stavite npr. "video/dron.mp4" i zamijenit će slideshow na vrhu. */
+  heroVideo: "",
+
+  /* "Dan u vili": fotografija za svaki dio dana, tekstovi su niže pod "story". */
+  storyPhotos: ["images/04-prilaz.webp", "images/07-terasa.webp", "images/08-pogled-more.webp", "images/06-terasa-pogled.webp"],
+
+  /* Animirana ruta: [mjesto, udaljenost, položaj na putu 0–1]. Shematski prikaz. */
+  route: [["Polari", "2,9 km", .27], ["Cuvi", "3,8 km", .49], ["Škaraba", "5 km", .66], ["Zlatni rt", "6 km", .82], ["euphemia", "7,2 km", 1]],
+
   placeholders: ["exterior", "living", "kitchen", "bedroom", "terrace", "bathroom"],
 
   /* Istaknuti sadržaji (ikone: https://lucide.dev/icons) */
@@ -352,6 +363,25 @@ window.I18N = {
       "send.sub": "Inviatela con un tocco. Rispondiamo entro 24 ore.",
       "send.copy": "Copia messaggio", "send.copied": "Copiato", "send.or": "Oppure inviatela voi a", "send.text": "Testo della richiesta",
     },
+  };
+  for (const l in X) if (window.I18N[l]) Object.assign(window.I18N[l], X[l]);
+})();
+
+/* Story, route and motion texts */
+(() => {
+  const X = {
+    hr: { "story.kicker": "Dan u Villi Mariji Nives", "gal.view": "Pogledaj", "hero.pause": "Zaustavi izmjenu fotografija", "hero.play": "Pokreni izmjenu fotografija",
+      "route.title": "Od vile do mora i starog grada", "route.note": "Shematski prikaz, nije u mjerilu",  "route.villa": "Vila",
+      story: [["Dolazak", "Prođite ispod loze i parkirajte u svom dvorištu."], ["Jutro", "Prva kava na natkrivenoj terasi, uz pogled na zelenilo."], ["Poslijepodne", "More se vidi s kuće, a plaža Polari udaljena je 2,9 km."], ["Večer", "Dugi stol, roštilj i večera na otvorenom za sve."]] },
+    en: { "story.kicker": "A day at Villa Maria Nives", "gal.view": "View", "hero.pause": "Pause slideshow", "hero.play": "Play slideshow",
+      "route.title": "From the villa to the sea and the old town", "route.note": "Schematic, not to scale", "route.villa": "Villa",
+      story: [["Arrival", "Drive in under the vines and park in your own courtyard."], ["Morning", "First coffee on the covered terrace, looking out over the green."], ["Afternoon", "You can see the sea from the house, and Polari beach is 2.9 km away."], ["Evening", "A long table, a barbecue and dinner outdoors for everyone."]] },
+    de: { "story.kicker": "Ein Tag in der Villa Maria Nives", "gal.view": "Ansehen", "hero.pause": "Diashow anhalten", "hero.play": "Diashow abspielen",
+      "route.title": "Von der Villa ans Meer und in die Altstadt", "route.note": "Schematisch, nicht maßstabsgetreu", "route.villa": "Villa",
+      story: [["Ankunft", "Fahren Sie unter den Weinreben hindurch und parken Sie im eigenen Hof."], ["Morgen", "Der erste Kaffee auf der überdachten Terrasse mit Blick ins Grüne."], ["Nachmittag", "Vom Haus sieht man das Meer, und der Strand Polari ist 2,9 km entfernt."], ["Abend", "Ein langer Tisch, ein Grill und Abendessen im Freien für alle."]] },
+    it: { "story.kicker": "Una giornata a Villa Maria Nives", "gal.view": "Guarda", "hero.pause": "Metti in pausa le foto", "hero.play": "Avvia le foto",
+      "route.title": "Dalla villa al mare e al centro storico", "route.note": "Schema, non in scala", "route.villa": "Villa",
+      story: [["Arrivo", "Entrate sotto la vite e parcheggiate nel vostro cortile."], ["Mattina", "Il primo caffè sulla terrazza coperta, con vista sul verde."], ["Pomeriggio", "Dalla casa si vede il mare e la spiaggia di Polari è a 2,9 km."], ["Sera", "Un lungo tavolo, il barbecue e la cena all'aperto per tutti."]] },
   };
   for (const l in X) if (window.I18N[l]) Object.assign(window.I18N[l], X[l]);
 })();

@@ -17,6 +17,7 @@
   if (!langs.includes(lang)) lang = "en";
   const t = k => T[lang][k] ?? T.en[k] ?? k;
   let firstRender = true;
+  const dist = d => lang === "en" ? d.replace(",", ".") : d;
 
   const PH = {
     exterior: ["home", "#2a8a96", "#0b4f58"], pool: ["sun", "#f2a07b", "#e07a5f"], living: ["sofa", "#c9a27e", "#8b6a4f"],
@@ -33,7 +34,7 @@
 
   function render() {
     document.documentElement.lang = lang;
-    $$("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+    $$("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); if (el.matches(".letters")) { el.classList.remove("letters", "go", "in"); el.removeAttribute("aria-label"); } });
     $$(".lang button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
 
     // Hero title word-split animation
@@ -60,7 +61,12 @@
       el.innerHTML = x.src ? "" : phArt(x.ph, x.cap);
       el.style.backgroundImage = x.src ? `url('${x.thumb}')` : "";
     });
-    if (S.photos[0]) { const hp = $("#hero-photo"); hp.style.backgroundImage = `url('${S.photos[0].src}')`; requestAnimationFrame(() => hp.classList.add("on")); }
+    setupHero();
+    $("#story-photos").innerHTML = S.storyPhotos.map((p, i) => `<div class="story-photo${i <= storyStep ? " on" : ""}" style="background-image:url('${esc(p)}')"></div>`).join("");
+    $("#story-steps").innerHTML = t("story").map(([a, b], i) => `<div class="story-step${i === storyStep ? " on" : ""}"><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join("");
+    $("#story-bars").innerHTML = S.storyPhotos.map(() => "<span><i></i></span>").join("");
+    renderRoute();
+    $("#cursor span").textContent = t("gal.view");
 
     $("#rates-grid").innerHTML = !S.rates.length
       ? `<div class="rate rate-onreq" data-reveal="up"><i data-lucide="calendar-search"></i><div><h3>${esc(t("rates.onreq"))}</h3><p class="muted">${esc(t("rates.onreqText"))}</p></div><a href="#book" class="btn btn-small">${esc(t("rates.ask"))}</a></div>`
@@ -76,7 +82,7 @@
     const dg = t("distGroups"), pl = t("places");
     $("#distances").innerHTML = S.distanceGroups.map((g, i) => `<div class="dist-group" data-reveal="up" style="--d:${i * .08}s">
       <h3><i data-lucide="${g.icon}"></i>${esc(dg[g.key] || g.key)}</h3>
-      <ul>${g.items.map(([n, d]) => `<li><span>${esc(pl[n] || n)}</span><b>${esc(d)}</b></li>`).join("")}</ul></div>`).join("");
+      <ul>${g.items.map(([n, d]) => `<li><span>${esc(pl[n] || n)}</span><b>${esc(dist(d))}</b></li>`).join("")}</ul></div>`).join("");
 
     $("#track").innerHTML = S.reviews.map(r =>
       `<div class="review"><div><p>${esc(r.text[lang] || r.text.en)}</p><div class="who"><span class="avatar">${esc(r.name[0])}</span><span><strong>${esc(r.name)}</strong><small>${r.flag || ""} ${esc((r.country && (r.country[lang] || r.country.en)) || "")}</small></span></div></div></div>`).join("");
@@ -107,10 +113,90 @@
     firstRender = false;
   }
 
-  $$(".lang button").forEach(b => b.addEventListener("click", () => { lang = b.dataset.lang; store.set("lang", lang); render(); }));
+  $$(".lang button").forEach(b => b.addEventListener("click", () => { lang = b.dataset.lang; store.set("lang", lang); render(); onScroll(); }));
+
+  /* ---------------- Intro ---------------- */
+  const root = document.documentElement, intro = $("#intro");
+  if (root.classList.contains("intro")) {
+    const endIntro = () => intro.remove();
+    intro.addEventListener("click", endIntro);
+    setTimeout(endIntro, 2700);
+    setTimeout(() => root.classList.remove("intro"), 5000); // after the delayed headline has finished
+  } else intro.remove();
+
+  /* ---------------- Hero: drone video, or slow zooming slideshow ---------------- */
+  let heroReady = false, slide = 0, heroTimer, heroPlaying = !reduce;
+  function setupHero() {
+    const nav = $("#hero-nav"), hp = $("#hero-photo");
+    if (!heroReady) {
+      heroReady = true; hp.classList.add("on");
+      if (S.heroVideo) {
+        hp.innerHTML = `<video muted loop playsinline preload="metadata" poster="${esc(S.heroSlides[0])}"></video>`;
+        const v = $("video", hp); v.muted = true; v.src = S.heroVideo;
+        v.addEventListener("error", () => { v.remove(); hp.innerHTML = `<div class="slide on" style="background-image:url('${esc(S.heroSlides[0])}')"></div>`; nav.innerHTML = ""; });
+      } else {
+        hp.innerHTML = S.heroSlides.map((p, i) => `<div class="slide${i ? "" : " on"}" data-src="${esc(p)}"${i ? "" : ` style="background-image:url('${esc(p)}')"`}></div>`).join("");
+      }
+      nav.innerHTML = (S.heroVideo ? "" : S.heroSlides.map(() => "<i></i>").join("")) + `<button type="button"></button>`;
+      $("button", nav).addEventListener("click", () => { heroPlaying = !heroPlaying; heroState(); });
+    }
+    heroState();
+  }
+  function heroState() {
+    const b = $("#hero-nav button"); if (!b) return;
+    b.innerHTML = `<i data-lucide="${heroPlaying ? "pause" : "play"}"></i>`; icons();
+    b.setAttribute("aria-label", t(heroPlaying ? "hero.pause" : "hero.play"));
+    $("#hero").classList.toggle("paused", !heroPlaying);
+    const v = $("#hero-photo video");
+    if (v) { heroPlaying ? v.play().catch(() => {}) : v.pause(); return; }
+    markSlide(); clearInterval(heroTimer);
+    if (heroPlaying) heroTimer = setInterval(nextSlide, 6500);
+  }
+  const markSlide = () => $$("#hero-nav > i").forEach((d, i) => d.classList.toggle("on", i === slide));
+  function nextSlide() {
+    if (document.hidden || scrollY > innerHeight) return;
+    const all = $$("#hero-photo .slide"), n = (slide + 1) % all.length, el = all[n];
+    const swap = () => { if (!heroPlaying) return; all.forEach((x, i) => { x.classList.toggle("was", i === slide); x.classList.toggle("on", i === n); }); slide = n; markSlide(); };
+    if (el.style.backgroundImage) return swap();
+    const im = new Image(); // decode before showing, so a slide never fades in half-loaded
+    im.onload = () => { el.style.backgroundImage = `url('${el.dataset.src}')`; swap(); };
+    im.src = el.dataset.src;
+  }
+
+  /* ---------------- Story + route: driven by scroll position ---------------- */
+  let storyStep = 0;
+  const story = $("#story"), route = $("#route"), road = $("#route-road"), roadLen = road.getTotalLength();
+  const roadAt = p => { const q = road.getPointAtLength(roadLen * p); return [q.x / 10, q.y / 4]; }; // % of the map box
+  function renderRoute() {
+    const pl = t("places");
+    $("#route-stops").innerHTML = [[t("route.villa"), "", 0], ...S.route].map(([n, d, p], i) => {
+      const [x, y] = roadAt(p);
+      return `<li class="${i % 2 ? "up" : "down"}${i ? "" : " home"}" data-p="${p}" style="left:${x}%;top:${y}%"><b></b><span><strong>${esc(pl[n] || n)}</strong>${d ? `<small>${esc(dist(d))}</small>` : ""}</span></li>`;
+    }).join("");
+  }
+  function scrollScenes() {
+    const n = S.storyPhotos.length, r = story.getBoundingClientRect(), span = r.height - innerHeight;
+    if (r.top < innerHeight && r.bottom > 0) {
+      const p = Math.min(.9999, Math.max(0, -r.top / span)) * n, step = Math.floor(p);
+      $$("#story-bars i").forEach((b, i) => { b.style.transform = `scaleY(${Math.min(1, Math.max(0, p - i))})`; });
+      if (step !== storyStep) {
+        storyStep = step;
+        $$(".story-photo").forEach((x, i) => x.classList.toggle("on", i <= step));
+        $$(".story-step").forEach((x, i) => { x.classList.toggle("on", i === step); x.classList.toggle("past", i < step); });
+      }
+    }
+    const m = route.getBoundingClientRect();
+    const q = reduce ? 1 : Math.min(1, Math.max(0, (innerHeight * .82 - m.top) / (innerHeight * .55)));
+    const [x, y] = roadAt(q);
+    road.style.clipPath = `inset(-20px -20px -20px ${x}%)`;
+    const car = $("#route-car"); car.style.left = x + "%"; car.style.top = y + "%";
+    $$("#route-stops li").forEach(li => li.classList.toggle("on", q >= +li.dataset.p - .01));
+  }
 
   /* ---------------- Scroll reveal (GSAP ScrollTrigger.batch) ---------------- */
-  const FROM = { up: { y: 50 }, left: { x: -60 }, right: { x: 60 }, zoom: { scale: .9 } };
+  const FROM = { up: { y: 50 }, left: { x: -60 }, right: { x: 60 }, zoom: { scale: .9 },
+    wipe: { clipPath: "inset(0% 100% 0% 0% round 22px)" }, circle: { clipPath: "circle(0% at 50% 50%)" } };
+  const OPEN = { wipe: "inset(0% 0% 0% 0% round 22px)", circle: "circle(75% at 50% 50%)" };
   const CLIP_OPEN = "inset(0% 0% 0% 0% round 18px)";
   let revealST = [];
   function observeReveals() {
@@ -122,19 +208,32 @@
     const pending = els.filter(el => el.offsetParent !== null && el.getBoundingClientRect().top > innerHeight * .92);
     if (!pending.length) return;
     pending.forEach(el => {
+      if (el.matches("h2")) { splitHeading(el); return; }
       el.classList.add("is-revealing");
       const isTile = el.classList.contains("tile");
       G.set(el, { opacity: 0, ...(isTile ? { y: 40, clipPath: "inset(28% 0% 0% 0% round 18px)" } : FROM[el.dataset.reveal] || FROM.up) });
     });
-    revealST = ScrollTrigger.batch(pending, {
+    revealST.push(...ScrollTrigger.batch(pending.filter(el => !el.matches("h2")), {
       start: "top 90%", once: true,
       onEnter: batch => G.to(batch, {
         opacity: 1, x: 0, y: 0, scale: 1,
-        clipPath: (i, el) => el.classList.contains("tile") ? CLIP_OPEN : "none",
+        clipPath: (i, el) => el.classList.contains("tile") ? CLIP_OPEN : OPEN[el.dataset.reveal] || "none",
         duration: .9, ease: "power3.out", stagger: .09, overwrite: true,
         onComplete: () => batch.forEach(el => { el.classList.remove("is-revealing"); G.set(el, { clearProps: "opacity,transform,clipPath" }); }),
       }),
-    });
+    }));
+  }
+
+  // Section headings: letters rise out of a mask one after another, then the plain text is put back.
+  function splitHeading(h) {
+    const text = h.textContent; let n = 0;
+    h.setAttribute("aria-label", text);
+    h.innerHTML = text.split(" ").map(w => `<span class="lw" aria-hidden="true">${[...w].map(c => `<span style="--n:${n++}">${esc(c)}</span>`).join("")}</span>`).join(" ");
+    h.classList.add("letters");
+    revealST.push(ScrollTrigger.create({ trigger: h, start: "top 88%", once: true, onEnter: () => {
+      h.classList.add("go");
+      setTimeout(() => { if (h.classList.contains("letters")) { h.textContent = text; h.classList.remove("letters", "go"); h.removeAttribute("aria-label"); } }, 900 + n * 25);
+    } }));
   }
 
   /* ---------------- Counters ---------------- */
@@ -159,8 +258,10 @@
     if (!G && !reduce && y < hero.offsetHeight) layers.forEach(l => l.style.transform = `translateY(${y * l.dataset.depth}px)`);
     let cur = ""; sections.forEach(s => { if (s.getBoundingClientRect().top < innerHeight * .4) cur = s.id; });
     links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + cur));
+    scrollScenes();
     ticking = false;
   }
+  addEventListener("resize", () => onScroll());
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 
   /* ---------------- Mobile nav ---------------- */
@@ -178,27 +279,69 @@
     });
   }
 
+  /* ---------------- Smooth scrolling (mouse wheel; touch keeps its native feel) ---------------- */
+  let lenis = null;
+  if (window.Lenis && G && !reduce) {
+    lenis = new Lenis({ lerp: .11, anchors: { offset: -80 } });
+    lenis.on("scroll", ScrollTrigger.update);
+    G.ticker.add(time => lenis.raf(time * 1000));
+    G.ticker.lagSmoothing(0);
+  }
+
+  /* ---------------- Magnetic buttons + cursor ring (mouse only) ---------------- */
+  if (!reduce && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    let mag = null;
+    addEventListener("pointermove", e => {
+      const b = e.target.closest && e.target.closest(".btn, .fab, .cal-btn");
+      if (mag && mag !== b) mag.style.translate = "";
+      mag = b;
+      if (b) { const r = b.getBoundingClientRect(); b.style.translate = `${(e.clientX - r.left - r.width / 2) * .18}px ${(e.clientY - r.top - r.height / 2) * .28}px`; }
+    }, { passive: true });
+
+    const cur = $("#cursor"); let mx = 0, my = 0, px = 0, py = 0, live = false;
+    addEventListener("pointermove", e => {
+      mx = e.clientX; my = e.clientY;
+      if (!live) { live = true; px = mx; py = my; cur.classList.add("on"); requestAnimationFrame(follow); }
+      cur.classList.toggle("view", !!e.target.closest(".tile"));
+      cur.classList.toggle("link", !!e.target.closest("a, button, input, select, textarea, iframe"));
+    }, { passive: true });
+    document.addEventListener("mouseleave", () => { live = false; cur.classList.remove("on"); });
+    const follow = () => { px += (mx - px) * .2; py += (my - py) * .2; cur.style.transform = `translate(${px}px, ${py}px)`;
+      if (live) requestAnimationFrame(follow); };
+  }
+
   /* ---------------- Gallery lightbox ---------------- */
   const lb = $("#lightbox"), lbImg = $("#lb-img"), lbCap = $("#lb-cap");
   let idx = 0;
   function show(i) {
     const m = media(); idx = (i + m.length) % m.length; const x = m[idx];
     lbImg.className = "lb-img" + (x.src ? "" : " is-ph");
-    lbImg.style.backgroundImage = x.src ? `url('${x.src}')` : "";
+    lbImg.style.backgroundImage = x.src ? `url('${x.src}'), url('${x.thumb}')` : ""; // thumbnail shows until the full photo is in
     lbImg.innerHTML = x.src ? "" : phArt(x.ph, x.cap);
     lbCap.textContent = `${x.cap} · ${idx + 1}/${m.length}`;
     lbImg.style.animation = "none"; lbImg.offsetHeight; lbImg.style.animation = "";
     icons();
   }
-  const openLb = i => { show(i); lb.hidden = false; document.body.style.overflow = "hidden"; $(".lb-close").focus(); };
-  const closeLb = () => { lb.hidden = true; document.body.style.overflow = ""; };
+  // The clicked photo itself grows into the lightbox and shrinks back (View Transitions API; plain fade elsewhere).
+  const tileImg = i => { const el = $(`.tile[data-i="${i}"] .img`); if (!el) return null;
+    const r = el.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight ? el : null; };
+  function morph(from, change, to) {
+    if (!document.startViewTransition || reduce || !from) return change();
+    root.classList.add("morphing"); from.style.viewTransitionName = "photo";
+    const vt = document.startViewTransition(() => { from.style.viewTransitionName = ""; change(); const el = to(); if (el) el.style.viewTransitionName = "photo"; });
+    vt.finished.finally(() => { root.classList.remove("morphing"); [lbImg, ...$$(".tile .img")].forEach(el => { el.style.viewTransitionName = ""; }); });
+  }
+  const openLb = i => morph(tileImg(i), () => { show(i); lb.hidden = false; document.body.style.overflow = "hidden"; if (lenis) lenis.stop(); $(".lb-close").focus({ preventScroll: true }); }, () => lbImg);
+  const closeLb = () => { if (lb.hidden) return; morph(tileImg(idx) && lbImg, () => { lb.hidden = true; document.body.style.overflow = ""; if (lenis) lenis.start();
+    const tl = $(`.tile[data-i="${idx}"]`); if (tl) tl.focus({ preventScroll: true }); }, () => tileImg(idx)); };
   $("#gallery-grid").addEventListener("click", e => { const tl = e.target.closest(".tile"); if (tl) openLb(+tl.dataset.i); });
   $(".lb-close").addEventListener("click", closeLb);
   $(".lb-prev").addEventListener("click", () => show(idx - 1));
   $(".lb-next").addEventListener("click", () => show(idx + 1));
   lb.addEventListener("click", e => { if (e.target === lb) closeLb(); });
   addEventListener("keydown", e => { if (lb.hidden) return;
-    if (e.key === "Escape") closeLb(); if (e.key === "ArrowLeft") show(idx - 1); if (e.key === "ArrowRight") show(idx + 1); });
+    if (e.key === "Escape") closeLb(); if (e.key === "ArrowLeft") show(idx - 1); if (e.key === "ArrowRight") show(idx + 1);
+    if (e.key === "Tab") { const f = $$("button", lb), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); } });
   let sx = 0; lb.addEventListener("touchstart", e => sx = e.touches[0].clientX, { passive: true });
   lb.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1)); });
 
@@ -299,7 +442,7 @@
     $("#send-wa").href = `https://wa.me/${S.phone.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`;
     $("#send-mail").href = `mailto:${S.contactEmail}?subject=${encodeURIComponent("Villa Maria Nives – " + d.arrival + " → " + d.departure)}&body=${encodeURIComponent(msg)}`;
     const box = $("#send"); box.hidden = false;
-    box.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+    if (lenis) lenis.scrollTo(box, { offset: -120 }); else box.scrollIntoView({ block: "nearest" });
   });
   $("#send-copy").addEventListener("click", async () => {
     const ta = $("#send-text"), label = $("#send-copy span");

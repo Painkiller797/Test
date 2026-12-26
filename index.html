@@ -52,6 +52,19 @@
 </head>
 <body>
 
+<!-- Opening intro: once per visit, skipped for "reduced motion". CSS-driven, so it can never get stuck. -->
+<script>
+  (() => { let seen = false; try { seen = sessionStorage.getItem("intro"); sessionStorage.setItem("intro", "1"); } catch {}
+    if (!seen && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("intro"); })();
+</script>
+<div class="intro-screen" id="intro" aria-hidden="true">
+  <div class="intro-half"></div><div class="intro-half"></div>
+  <div class="intro-logo">
+    <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" pathLength="1"/><path d="M42 82V38L78 82V38" pathLength="1"/></svg>
+    <p>Villa Maria Nives</p>
+  </div>
+</div>
+
 <div class="progress" aria-hidden="true"></div>
 
 <header class="site-header">
@@ -121,6 +134,7 @@
         <a href="#gallery" class="btn btn-ghost" data-i18n="hero.cta2"></a>
       </div>
     </div>
+    <div class="hero-nav" id="hero-nav"></div>
     <a href="#facts" class="scroll-cue" aria-label="Scroll"><span></span></a>
   </section>
 
@@ -142,10 +156,22 @@
       <p data-i18n="about.p2"></p>
       <ul class="rooms" id="rooms"></ul>
     </div>
-    <div class="photo-stack" data-reveal="right">
-      <div class="ph ph-a tilt" data-photo="1"></div>
-      <div class="ph ph-b tilt" data-photo="2"></div>
+    <div class="photo-stack" >
+      <div class="ph ph-a tilt" data-reveal="wipe" data-photo="1"></div>
+      <div class="ph ph-b tilt" data-reveal="circle" data-photo="2"></div>
       <div class="badge-float"><strong>Rovinj</strong><span>Istra · Hrvatska</span></div>
+    </div>
+  </section>
+
+  <!-- STORY: the photo stays in place while the day unfolds -->
+  <section class="story" id="story" aria-labelledby="story-title">
+    <div class="story-stage">
+      <div class="story-photos" id="story-photos" aria-hidden="true"></div>
+      <div class="story-text">
+        <h2 class="kicker" id="story-title" data-i18n="story.kicker"></h2>
+        <div class="story-steps" id="story-steps"></div>
+      </div>
+      <div class="story-bars" id="story-bars" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -187,6 +213,19 @@
     <div class="map-wrap" data-reveal="zoom">
       <iframe title="Villa Maria Nives – Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Cocaletto%2093b%2C%2052210%20Rovinj%2C%20Croatia&amp;z=15&amp;output=embed"></iframe>
     </div>
+    <figure class="route" id="route">
+      <figcaption><strong data-i18n="route.title"></strong><span class="muted small" data-i18n="route.note"></span></figcaption>
+      <div class="route-map">
+        <svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+          <path class="land" d="M0 0H1000V400H905C850 318 800 352 752 318S668 262 622 288S548 330 500 282S430 232 385 268S318 322 270 280S228 190 170 206S96 262 52 214S20 130 0 120Z"/>
+          <path class="shore" d="M905 400C850 318 800 352 752 318S668 262 622 288S548 330 500 282S430 232 385 268S318 322 270 280S228 190 170 206S96 262 52 214S20 130 0 120"/>
+          <path class="road-bg" d="M930 90C860 100 800 230 720 235S600 180 520 215S420 170 370 200S290 190 235 150S150 120 100 150"/>
+          <path class="road" id="route-road" d="M930 90C860 100 800 230 720 235S600 180 520 215S420 170 370 200S290 190 235 150S150 120 100 150"/>
+        </svg>
+        <ol id="route-stops"></ol>
+        <span class="route-car" id="route-car" aria-hidden="true"><i data-lucide="car"></i></span>
+      </div>
+    </figure>
     <div class="dist-groups" id="distances"></div>
   </section>
 
@@ -231,13 +270,13 @@
         </div>
       </div>
       <form id="enquiry" class="form" novalidate>
-        <label class="fl"><input name="name" required autocomplete="name" placeholder=" "><span data-i18n="form.name"></span></label>
-        <label class="fl"><input name="email" type="email" required autocomplete="email" placeholder=" "><span data-i18n="form.email"></span></label>
-        <label class="fl"><input name="arrival" type="date" required><span class="up" data-i18n="form.arrival"></span></label>
-        <label class="fl"><input name="departure" type="date" required><span class="up" data-i18n="form.departure"></span></label>
+        <label class="fl"><input name="name" id="f-name" required autocomplete="name" placeholder=" "><span data-i18n="form.name"></span></label>
+        <label class="fl"><input name="email" id="f-email" type="email" required autocomplete="email" placeholder=" "><span data-i18n="form.email"></span></label>
+        <label class="fl"><input name="arrival" id="f-arrival" type="date" required><span class="up" data-i18n="form.arrival"></span></label>
+        <label class="fl"><input name="departure" id="f-departure" type="date" required><span class="up" data-i18n="form.departure"></span></label>
         <label class="fl"><select name="guests" id="guests-select"></select><span class="up" data-i18n="form.guests"></span></label>
         <div class="estimate" id="estimate" aria-live="polite"></div>
-        <label class="fl full"><textarea name="message" rows="4" placeholder=" "></textarea><span data-i18n="form.message"></span></label>
+        <label class="fl full"><textarea name="message" id="f-message" rows="4" placeholder=" "></textarea><span data-i18n="form.message"></span></label>
         <button class="btn btn-glow full" type="submit"><span data-i18n="form.send"></span> <i data-lucide="send"></i></button>
         <p class="form-note full" id="form-note" role="status"></p>
       </form>
@@ -280,7 +319,9 @@
 
 <a href="#book" class="fab" aria-label="Book"><i data-lucide="calendar-check"></i></a>
 
-<div class="lightbox" id="lightbox" hidden>
+<div class="cursor" id="cursor" aria-hidden="true"><span></span></div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-cap" hidden>
   <button class="lb-close" aria-label="Close"><i data-lucide="x"></i></button>
   <button class="lb-prev" aria-label="Previous"><i data-lucide="chevron-left"></i></button>
   <figure><div class="lb-img" id="lb-img"></div><figcaption id="lb-cap"></figcaption></figure>
@@ -288,8 +329,9 @@
 </div>
 
 <script src="vendor/lucide.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
 <script src="content.js"></script>
 <script src="script.js"></script>
 
