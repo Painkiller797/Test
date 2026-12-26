@@ -143,6 +143,7 @@
     <div><i data-lucide="users"></i><strong data-count="guests">0</strong><span data-i18n="facts.guests"></span></div>
     <div><i data-lucide="bed-double"></i><strong data-count="bedrooms">0</strong><span data-i18n="facts.bedrooms"></span></div>
     <div><i data-lucide="bath"></i><strong data-count="bathrooms">0</strong><span data-i18n="facts.bathrooms"></span></div>
+    <div><i data-lucide="chef-hat"></i><strong data-count="kitchens">0</strong><span data-i18n="facts.kitchens"></span></div>
     <div><i data-lucide="ruler"></i><strong data-count="size">0</strong><span data-i18n="facts.size"></span></div>
     <div><i data-lucide="star"></i><strong data-count="rating" data-decimals="1">0</strong><span data-i18n="facts.rating"></span></div>
   </section>
@@ -224,20 +225,26 @@
       <a class="btn btn-small maps-btn" id="maps-link" target="_blank" rel="noopener"><i data-lucide="map-pin"></i> <span data-i18n="loc.maps"></span></a>
     </div>
     <div class="map-wrap" data-reveal="zoom">
-      <iframe title="Villa Maria Nives – Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Cocaletto%2093b%2C%2052210%20Rovinj%2C%20Croatia&amp;z=15&amp;output=embed"></iframe>
+      <iframe title="Villa Maria Nives – Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=45.05698,13.6945(Villa%20Maria%20Nives)&amp;z=14&amp;output=embed"></iframe>
     </div>
     <figure class="route" id="route">
       <figcaption><strong data-i18n="route.title"></strong><span class="muted small" data-i18n="route.note"></span></figcaption>
       <div class="route-map">
-        <svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
-          <path class="land" d="M0 0H1000V400H905C850 318 800 352 752 318S668 262 622 288S548 330 500 282S430 232 385 268S318 322 270 280S228 190 170 206S96 262 52 214S20 130 0 120Z"/>
-          <path class="shore" d="M905 400C850 318 800 352 752 318S668 262 622 288S548 330 500 282S430 232 385 268S318 322 270 280S228 190 170 206S96 262 52 214S20 130 0 120"/>
-          <path class="road-bg" d="M930 90C860 100 800 230 720 235S600 180 520 215S420 170 370 200S290 190 235 150S150 120 100 150"/>
-          <path class="road" id="route-road" d="M930 90C860 100 800 230 720 235S600 180 520 215S420 170 370 200S290 190 235 150S150 120 100 150"/>
+        <img src="images/karta-ruta.webp" width="2100" height="1397" alt="" loading="lazy" decoding="async">
+        <svg viewBox="0 0 2100 1397" aria-hidden="true">
+          <path class="by-car" d="M1811 1051L1818 1029L1825 932L1800 922L1767 897L1743 870L1728 821L1714 801L1631 735L1471 573L1463 556L1449 499L1410 422L1376 381L1337 300L1311 268L1297 257L1273 252L1242 259L1227 267L1194 293L1164 302L1151 301L1115 291L1097 291L1082 296L1070 305L987 323L914 317L827 292L811 292L800 284L725 270L678 279L642 280L600 276L554 262L539 291L486 311L480 295L444 291L420 282L416 274L412 275L412 269"/>
+          <path class="road-bg" d="M1811 1051L1818 1029L1825 932L1804 925L1784 911L1745 874L1728 871L1703 925L1665 940L1653 941L1608 928L1573 923L1555 925L1523 915L1489 915L1484 902L1435 891L1419 882L1371 839L1360 834L1323 892L1306 879L1299 899L1291 896L1286 908L1281 906L1275 919L1267 921L1268 927L1261 933L1247 924L1225 924L1218 927L1195 917L1160 911L1157 910L1155 901L1121 912L1069 919L1057 915L1051 906L1048 860L1024 847L995 841L954 781L917 776L872 777L840 774L824 777L822 757L807 741L786 733L768 730L744 743L720 740L698 742L678 726L675 718L660 720L646 716L638 717L613 739L583 787L568 798L550 801L522 800L504 792L491 781L488 784L473 782L457 793L455 748L465 717L459 685L416 705L369 694L348 694L336 701L313 740L289 762L267 753L255 735L223 703L206 676L203 652L198 652L198 650L197 651L195 649L193 648L197 651L198 650L198 652L203 652L202 642L208 629L227 618L256 621L276 644L292 675L301 682L302 677L308 676L349 674L416 656L437 634L433 611L437 600L463 583L472 582L477 574L474 562L454 562L432 555L417 544L411 542L403 540L403 540L403 541L405 542L405 544L393 528L397 503L423 451L424 434L437 407L456 384L487 371L492 366L481 332L485 319L479 297L481 281L475 259L446 229L425 215L380 195"/>
+          <path class="road" id="route-road" d="M1811 1051L1818 1029L1825 932L1804 925L1784 911L1745 874L1728 871L1703 925L1665 940L1653 941L1608 928L1573 923L1555 925L1523 915L1489 915L1484 902L1435 891L1419 882L1371 839L1360 834L1323 892L1306 879L1299 899L1291 896L1286 908L1281 906L1275 919L1267 921L1268 927L1261 933L1247 924L1225 924L1218 927L1195 917L1160 911L1157 910L1155 901L1121 912L1069 919L1057 915L1051 906L1048 860L1024 847L995 841L954 781L917 776L872 777L840 774L824 777L822 757L807 741L786 733L768 730L744 743L720 740L698 742L678 726L675 718L660 720L646 716L638 717L613 739L583 787L568 798L550 801L522 800L504 792L491 781L488 784L473 782L457 793L455 748L465 717L459 685L416 705L369 694L348 694L336 701L313 740L289 762L267 753L255 735L223 703L206 676L203 652L198 652L198 650L197 651L195 649L193 648L197 651L198 650L198 652L203 652L202 642L208 629L227 618L256 621L276 644L292 675L301 682L302 677L308 676L349 674L416 656L437 634L433 611L437 600L463 583L472 582L477 574L474 562L454 562L432 555L417 544L411 542L403 540L403 540L403 541L405 542L405 544L393 528L397 503L423 451L424 434L437 407L456 384L487 371L492 366L481 332L485 319L479 297L481 281L475 259L446 229L425 215L380 195"/>
         </svg>
         <ol id="route-stops"></ol>
-        <span class="route-car" id="route-car" aria-hidden="true"><i data-lucide="car"></i></span>
+        <span class="route-car" id="route-car" aria-hidden="true"><i data-lucide="bike"></i></span>
+        <small class="route-credit">© OpenStreetMap · Overture Maps</small>
       </div>
+      <ul class="route-legend">
+        <li><i class="key-pan"></i><span data-i18n="route.pan"></span></li>
+        <li><i class="key-car"></i><span data-i18n="route.car"></span></li>
+        <li class="muted" data-i18n="route.km"></li>
+      </ul>
     </figure>
     <div class="dist-groups" id="distances"></div>
   </section>

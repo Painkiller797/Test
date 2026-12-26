@@ -174,12 +174,13 @@
   /* ---------------- Story + route: driven by scroll position ---------------- */
   let storyStep = 0;
   const story = $("#story"), route = $("#route"), road = $("#route-road"), roadLen = road.getTotalLength();
-  const roadAt = p => { const q = road.getPointAtLength(roadLen * p); return [q.x / 10, q.y / 4]; }; // % of the map box
+  const roadAt = p => { const q = road.getPointAtLength(roadLen * p); return [q.x / 21, q.y / 13.97]; }; // % of the map box
+  road.style.strokeDasharray = roadLen;
   function renderRoute() {
     const pl = t("places");
     $("#route-stops").innerHTML = [[t("route.villa"), "", 0], ...S.route].map(([n, d, p], i) => {
       const [x, y] = roadAt(p);
-      return `<li class="${i % 2 ? "up" : "down"}${i ? "" : " home"}" data-p="${p}" style="left:${x}%;top:${y}%"><b></b><span><strong>${esc(pl[n] || n)}</strong>${d ? `<small>${esc(dist(d))}</small>` : ""}</span></li>`;
+      return `<li class="${i % 2 ? "down" : "up"}${i ? "" : " home"}" data-p="${p}" style="left:${x}%;top:${y}%"><b></b><span><strong>${esc(n.startsWith("route.") ? t(n) : pl[n] || n)}</strong>${d ? `<small>${esc(dist(d))}</small>` : ""}</span></li>`;
     }).join("");
   }
   /* ---------------- House tour: sideways strip ---------------- */
@@ -236,7 +237,7 @@
     const m = route.getBoundingClientRect();
     const q = reduce ? 1 : Math.min(1, Math.max(0, (innerHeight * .82 - m.top) / (innerHeight * .55)));
     const [x, y] = roadAt(q);
-    road.style.clipPath = `inset(-20px -20px -20px ${x}%)`;
+    road.style.strokeDashoffset = roadLen * (1 - q);
     const car = $("#route-car"); car.style.left = x + "%"; car.style.top = y + "%";
     $$("#route-stops li").forEach(li => li.classList.toggle("on", q >= +li.dataset.p - .01));
   }
@@ -263,12 +264,17 @@
     });
     revealST.push(...ScrollTrigger.batch(pending.filter(el => !el.matches("h2")), {
       start: "top 90%", once: true,
-      onEnter: batch => G.to(batch, {
+      onEnter: all => {
+        // After a jump (menu, reload), what was skipped appears at once so the visible part does not wait in line.
+        const past = all.filter(el => el.getBoundingClientRect().bottom < 0), batch = all.filter(el => !past.includes(el));
+        past.forEach(el => { el.classList.remove("is-revealing"); G.set(el, { clearProps: "opacity,transform,clipPath" }); });
+        if (batch.length) G.to(batch, {
         opacity: 1, x: 0, y: 0, scale: 1,
         clipPath: (i, el) => el.classList.contains("tile") ? CLIP_OPEN : OPEN[el.dataset.reveal] || "none",
         duration: .9, ease: "power3.out", stagger: .09, overwrite: true,
         onComplete: () => batch.forEach(el => { el.classList.remove("is-revealing"); G.set(el, { clearProps: "opacity,transform,clipPath" }); }),
-      }),
+        });
+      },
     }));
   }
 

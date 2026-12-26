@@ -14,5 +14,6 @@ Statična stranica bez build koraka: otvorite `index.html` ili objavite cijelu m
 - **Nova fotografija:** dodajte obje veličine i redak u `photos` (`cat` određuje filter u galeriji).
 - **Video na vrhu:** `heroVideo` (bez zvuka, 10–20 s, do 10 MB) i `heroPoster` (prvi kadar). Bez videa se vrte `heroSlides`.
 - **Obilazak kuće:** popis `tour`.
+- **Panoramska ruta:** `route` (mjesta i kilometri). Karta je `images/karta-ruta.webp`, izrađena iz podataka OpenStreetMap i Overture Maps; oznaka izvora na karti mora ostati.
 - **Dan u vili:** `storyPhotos` i tekstovi `story`.
 - **Cijene:** ispunite `rates`; procjena cijene se tada sama uključuje.
