@@ -43,3 +43,7 @@ Bicikl, auto i pješački put crtaju se u `index.html` (`#route`). Pješački pu
 ## Wi-Fi kartica
 
 `tools/wifi-kartica.html` otvorite u pregledniku na računalu, upišite mrežu i lozinku te ispišite. Podaci ostaju na uređaju. **Ispunjenu karticu ne spremajte u ovaj repozitorij jer je javan.**
+
+## Logo
+
+Fotografija kuće u krugu: `images/logo.webp` (uvodna animacija), `images/logo-mali.webp` (zaglavlje i podnožje), `images/ikona-96.png` i `images/ikona-180.png` (kartica preglednika i mobitel).
